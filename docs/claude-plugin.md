@@ -1,6 +1,6 @@
 # M3: the Claude plugin, v0
 
-Milestone M3 of the Claude plugin pivot: Visual IDE ships as a Claude Code plugin. Claude writes
+Milestone M3 of the Claude plugin pivot: Flowseam ships as a Claude Code plugin. Claude writes
 functions-based Kotlin, a hook checks every edit with the headless engine (M2), and an MCP server
 gives Claude the engine's view of the code. The flow view is the standalone viewer
 (`docs/viewer.md`) written to a file; M4 turns it into an MCP App.
@@ -9,14 +9,14 @@ gives Claude the engine's view of the code. The flow view is the standalone view
 
 | Piece | Where | What it is |
 |---|---|---|
-| Marketplace | `.claude-plugin/marketplace.json` | The repo is its own plugin marketplace (`visual-ide`), with one plugin from `./claude-plugin`. |
-| Plugin manifest | `claude-plugin/.claude-plugin/plugin.json` | `visual-ide` 0.1.1, declaring the hosts the launcher downloads from. |
+| Marketplace | `.claude-plugin/marketplace.json` | The repo is its own plugin marketplace (`flowseam`), with one plugin from `./claude-plugin`. |
+| Plugin manifest | `claude-plugin/.claude-plugin/plugin.json` | `flowseam` 0.1.1, declaring the hosts the launcher downloads from. |
 | Skill `functions-based` | `claude-plugin/skills/functions-based/SKILL.md` | The concept, the files of a feature, the grammar of `invoke` (nine rules, GuessGame as the worked example), T-functions, the workflow, and this version's limits. |
-| Edit hook | `claude-plugin/hooks/hooks.json`, `scripts/check-edit` | `PostToolUse` on `Write\|Edit\|MultiEdit`. For a `.kt` file in a Gradle project that mentions `com.genovich.components`, runs `visual-ide-engine check --focus <file> <root>`. Problems go back to Claude (exit 2 + stderr); success is silent; an engine failure is shown to the user and never blocks. |
+| Edit hook | `claude-plugin/hooks/hooks.json`, `scripts/check-edit` | `PostToolUse` on `Write\|Edit\|MultiEdit`. For a `.kt` file in a Gradle project that mentions `com.genovich.components`, runs `flowseam-engine check --focus <file> <root>`. Problems go back to Claude (exit 2 + stderr); success is silent; an engine failure is shown to the user and never blocks. |
 | Prefetch | `scripts/prefetch` (`SessionStart`) | Starts the engine download in the background on first use, so the first check doesn't wait on it. Checks for Java 21+ and, without one, puts the launcher's message into Claude's context (a broken MCP server only shows "Failed to connect"). |
 | MCP server | `claude-plugin/.mcp.json` → `scripts/engine mcp` | `McpServer` in `engine-standalone`: JSON-RPC over stdio, tools only. |
-| Launcher | `scripts/engine` | Finds the engine: `$VISUAL_IDE_ENGINE_HOME`, else a built `engine-standalone/` in the checkout the plugin sits in, else the release pinned in `scripts/engine-version`, downloaded once into `${CLAUDE_PLUGIN_DATA}` (sha256-checked when the release has a `.sha256`). A lock directory keeps the hook, the server and the prefetch from downloading twice. Looks for a Java 21+ on every run (see "Follow-ups from the acceptance run"). |
-| Release workflow | `.github/workflows/engine-release.yml` | On a push to `main` that changes the engine version (or a pushed `engine-v*` tag, or a manual run): checks the three version strings agree, tests, and publishes `visual-ide-engine-<version>.tar.gz` and its `.sha256` as release `engine-v<version>`, creating the tag on the tested commit. A version already released is skipped. So shipping is: bump the three versions in a PR, merge. |
+| Launcher | `scripts/engine` | Finds the engine: `$FLOWSEAM_ENGINE_HOME`, else a built `engine-standalone/` in the checkout the plugin sits in, else the release pinned in `scripts/engine-version`, downloaded once into `${CLAUDE_PLUGIN_DATA}` (sha256-checked when the release has a `.sha256`). A lock directory keeps the hook, the server and the prefetch from downloading twice. Looks for a Java 21+ on every run (see "Follow-ups from the acceptance run"). |
+| Release workflow | `.github/workflows/engine-release.yml` | On a push to `main` that changes the engine version (or a pushed `engine-v*` tag, or a manual run): checks the three version strings agree, tests, and publishes `flowseam-engine-<version>.tar.gz` and its `.sha256` as release `engine-v<version>`, creating the tag on the tested commit. A version already released is skipped. So shipping is: bump the three versions in a PR, merge. |
 
 ### MCP tools
 
@@ -27,10 +27,10 @@ gives Claude the engine's view of the code. The flow view is the standalone view
 | `palette` | The node kinds the classpath offers (`whileActive`, `updateLoopUntil` with its again/exit constructors). |
 | `generate` | The canonical class, `<Name>Assembly.kt` and `<Name>UiStateFlow.kt`; `t_functions` overrides which ports are T-functions; `write: true` writes the two companion files next to the class, never the class itself. |
 | `graph` | `visual-ide.graph` v1 JSON (`docs/graph-json.md`). |
-| `show_flow` | An MCP App (M4): its descriptor links `ui://visual-ide/flow` (`_meta.ui.resourceUri`, plus the older `_meta["ui/resourceUri"]`), and its result carries the graph as `structuredContent`, which the viewer draws in the conversation, for a host that declares MCP Apps in `initialize` (`capabilities.extensions["io.modelcontextprotocol/ui"]`); other hosts get only the text, since Claude Code hands `structuredContent` to the model and a real app's graph is too big for a tool result (M6). It also writes `<project>/build/visual-ide/flow.html` (the viewer with the graph embedded) and returns its path, for hosts without MCP Apps. |
-| `flow_diff` | M4: the flow now against a git revision (`base`, default `HEAD`; `docs/flow-diff.md`). Text: definitions, ports and steps added, removed or changed. Also an MCP App: the new flow with the changes marked, and `build/visual-ide/diff.html`. |
+| `show_flow` | An MCP App (M4): its descriptor links `ui://flowseam/flow` (`_meta.ui.resourceUri`, plus the older `_meta["ui/resourceUri"]`), and its result carries the graph as `structuredContent`, which the viewer draws in the conversation, for a host that declares MCP Apps in `initialize` (`capabilities.extensions["io.modelcontextprotocol/ui"]`); other hosts get only the text, since Claude Code hands `structuredContent` to the model and a real app's graph is too big for a tool result (M6). It also writes `<project>/build/flowseam/flow.html` (the viewer with the graph embedded) and returns its path, for hosts without MCP Apps. |
+| `flow_diff` | M4: the flow now against a git revision (`base`, default `HEAD`; `docs/flow-diff.md`). Text: definitions, ports and steps added, removed or changed. Also an MCP App: the new flow with the changes marked, and `build/flowseam/diff.html`. |
 | `record` | M5: writes the generated recorder (`RunJournal.kt`, `<Name>Recording.kt`) into the project's tests, so a test records a run as a journal (`docs/record-replay.md`). |
-| `trace_run` | M5: a recorded run (`journal`, a `visual-ide.journal` file) placed on its class's flow: the node behind each recorded call, the T-function values, and whether it finished, stopped waiting at a T-function, or diverges from the code as it is now (`docs/record-replay.md`). Also an MCP App: the flow with the run drawn on it, and `build/visual-ide/run.html`. |
+| `trace_run` | M5: a recorded run (`journal`, a `visual-ide.journal` file) placed on its class's flow: the node behind each recorded call, the T-function values, and whether it finished, stopped waiting at a T-function, or diverges from the code as it is now (`docs/record-replay.md`). Also an MCP App: the flow with the run drawn on it, and `build/flowseam/run.html`. |
 | `replay` | M5: a recorded run as a regression test, `<Name><Run>ReplayTest.kt` (every port answers from the journal; fails at the first call the code makes differently), plus whether the code as it is now still makes the run. |
 
 Every call opens a fresh analysis session, so the server always sees the files as they are: this
@@ -65,7 +65,7 @@ or a cached jar is gone.
    the session doesn't run compiler plugins (kotlinx.serialization, Parcelize), so other files can
    show false errors.
 
-CLI: `visual-ide-engine mcp`, `visual-ide-engine check [--focus <file>] <path>` (exit 3 on
+CLI: `flowseam-engine mcp`, `flowseam-engine check [--focus <file>] <path>` (exit 3 on
 problems; with `--focus`, only on a problem in that file or a compiler error anywhere, since
 another file's shape problem isn't the edit's, M6; the focused file is compiled even when it isn't functions-based), `--version`, `--help`, plus M2's report and `--graph`.
 
@@ -81,7 +81,7 @@ another file's shape problem isn't the edit's, M6; the focused file is compiled 
   `state.to(step1)`, not infix `to`.` About 3.5 s per check with a warm Gradle daemon and a cached
   classpath (JVM start plus a fresh session), on a 4-core container. CI runs both cases.
 - The launcher from a copy of the plugin with no checkout beside it: downloads and unpacks the
-  engine from a local release (`VISUAL_IDE_ENGINE_URL=file://…`), checks the sha256, then reuses it.
+  engine from a local release (`FLOWSEAM_ENGINE_URL=file://…`), checks the sha256, then reuses it.
 - `claude plugin validate --strict` passes for the plugin and the marketplace (CI runs both).
 - `./gradlew :engine:test :plugin:test` (26 plugin tests): still green with the UAST adapter change.
 
@@ -94,12 +94,12 @@ below.
 1. **Java 21+ is found, or the failure says why, every time.** The engine needs Java 21; a machine's
    default `java` may be older (19 on the acceptance Mac), and then the MCP server only showed
    "Failed to connect" and the hook failed, with the one warning printed during the download.
-   `scripts/engine` now looks for a JDK 21+ on every run: `$VISUAL_IDE_JAVA_HOME`, `$JAVA_HOME`,
+   `scripts/engine` now looks for a JDK 21+ on every run: `$FLOWSEAM_JAVA_HOME`, `$JAVA_HOME`,
    `java` on PATH, `/usr/libexec/java_home -v 21+`, Gradle's provisioned JDKs (`~/.gradle/jdks`),
    then Homebrew, SDKMAN, `~/.jdks`, `/Library/Java`, `/usr/lib/jvm` and Android Studio's or
    IntelliJ's bundled runtime. A JDK's version is read from its `release` file, so no JVM starts
    unless `java` on PATH has to be asked. When the JDK it picks isn't `$JAVA_HOME`, it sets
-   `JAVA_HOME` for the engine and passes the user's own as `VISUAL_IDE_PROJECT_JAVA_HOME`;
+   `JAVA_HOME` for the engine and passes the user's own as `FLOWSEAM_PROJECT_JAVA_HOME`;
    `GradleClasspath` restores it for the project's Gradle, so an older Gradle that can't run on 21
    keeps working (the second engine change, after item 3). With no JDK 21+ the launcher prints what it found
    and what to install, and exits 4, on every call; `check-edit` shows that message, and `prefetch`
@@ -122,7 +122,7 @@ Releasing: the engine changed, so the version is 0.1.1 in `engine-standalone/bui
 
 ## M4 review mode
 
-- Real port types (`docs/port-types.md`), `show_flow` as an MCP App (`ui://visual-ide/flow`), and
+- Real port types (`docs/port-types.md`), `show_flow` as an MCP App (`ui://flowseam/flow`), and
   `flow_diff` (`docs/flow-diff.md`).
 - **`review-flow` skill** (`skills/review-flow/SKILL.md`): check, `flow_diff` against the right base
   (`HEAD` for uncommitted work, the base branch for a pull request), `show_flow`, then a fixed set of
@@ -143,7 +143,7 @@ Releasing: the engine changed, so the version is 0.1.1 in `engine-standalone/bui
 In a claude.ai project the chats run in cloud containers. What that changes (engine and plugin 0.3.8):
 
 - **The plugin comes from the account**, added on claude.ai's plugins page from the marketplace
-  `lynnfield/visual-ide`. A repository's `.claude/settings.json` doesn't add it there.
+  `lynnfield/flowseam`. A repository's `.claude/settings.json` doesn't add it there.
 - **The network is limited.** Android projects need `dl.google.com` among the environment's allowed
   domains (Google's Maven repository redirects to it), also when only the JVM target is read.
 - **Maven Central answers cloud containers with HTTP 429.** `scripts/cloud-setup.sh` is a setup script
@@ -167,5 +167,5 @@ In a claude.ai project the chats run in cloud containers. What that changes (eng
   lived; the hook could ask it instead once there's a way to reach it from a hook.
 - **bash only.** The launcher and hook are bash scripts: macOS and Linux, not Windows without Git Bash or WSL.
 - ~~**No flow inside the chat yet.**~~ M4: `show_flow` is an MCP App; the server serves the viewer
-  as `ui://visual-ide/flow` (`resources/list`, `resources/read`, `text/html;profile=mcp-app`).
+  as `ui://flowseam/flow` (`resources/list`, `resources/read`, `text/html;profile=mcp-app`).
 - **No icon.** `claude plugin validate` warns that the plugin directory listing wants one.

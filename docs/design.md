@@ -1,4 +1,4 @@
-# Visual IDE for Function-Composition Architecture — Design Document
+# Flowseam for Function-Composition Architecture — Design Document
 
 **Status:** Draft, in active iteration
 **Target language:** Kotlin (Kotlin Multiplatform, per the reference `components` library)

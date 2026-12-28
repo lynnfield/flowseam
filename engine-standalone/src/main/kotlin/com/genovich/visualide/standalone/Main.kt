@@ -17,24 +17,24 @@ val VERSION: String = McpServer::class.java.`package`?.implementationVersion ?: 
 const val EXIT_PROBLEMS = 3
 
 /**
- * - `visual-ide-engine mcp`: the Claude plugin's MCP server on stdio ([McpServer]).
- * - `visual-ide-engine check [--focus <file>] <path>`: the edit hook's check ([Checker]) of the
+ * - `flowseam-engine mcp`: the Claude plugin's MCP server on stdio ([McpServer]).
+ * - `flowseam-engine check [--focus <file>] <path>`: the edit hook's check ([Checker]) of the
  *   Gradle project at or above `path`; exits [EXIT_PROBLEMS] when it finds any.
- * - `visual-ide-engine <gradle project dir> [extra source root …]`: opens the project headless and
+ * - `flowseam-engine <gradle project dir> [extra source root …]`: opens the project headless and
  *   prints what the engine sees — each `Action` class's diagram shape, ports, T-functions and drift,
  *   the compiler's errors, and the palette.
- * - `visual-ide-engine --graph <gradle project dir> [extra source root …]` prints the graph JSON
+ * - `flowseam-engine --graph <gradle project dir> [extra source root …]` prints the graph JSON
  *   (`docs/graph-json.md`) instead: what the standalone viewer (`viewer/`) shows.
  */
 private val USAGE = """
-    |visual-ide-engine $VERSION
+    |flowseam-engine $VERSION
     |
     |Usage:
-    |  visual-ide-engine <gradle project dir> [extra source root …]          what the engine reads: each Action class's flow, ports, T-functions, compiler errors, palette
-    |  visual-ide-engine --graph <gradle project dir> [extra source root …]  the same as graph JSON (visual-ide.graph v1)
-    |  visual-ide-engine check [--focus <file>] <path>                       the edit hook's check; exits $EXIT_PROBLEMS when it finds problems
-    |  visual-ide-engine mcp                                                 the Claude plugin's MCP server on stdio
-    |  visual-ide-engine --version
+    |  flowseam-engine <gradle project dir> [extra source root …]          what the engine reads: each Action class's flow, ports, T-functions, compiler errors, palette
+    |  flowseam-engine --graph <gradle project dir> [extra source root …]  the same as graph JSON (visual-ide.graph v1)
+    |  flowseam-engine check [--focus <file>] <path>                       the edit hook's check; exits $EXIT_PROBLEMS when it finds problems
+    |  flowseam-engine mcp                                                 the Claude plugin's MCP server on stdio
+    |  flowseam-engine --version
 """.trimMargin()
 
 fun main(args: Array<String>) {
@@ -82,7 +82,7 @@ private fun check(args: List<String>): Int {
     val focusAt = args.indexOf("--focus")
     val focus = if (focusAt >= 0) Paths.get(args[focusAt + 1]).toAbsolutePath().normalize() else null
     val positional = if (focusAt >= 0) args.filterIndexed { index, _ -> index != focusAt && index != focusAt + 1 } else args
-    val target = positional.firstOrNull()?.let { Paths.get(it) } ?: focus ?: error("usage: visual-ide-engine check [--focus <file>] <path>")
+    val target = positional.firstOrNull()?.let { Paths.get(it) } ?: focus ?: error("usage: flowseam-engine check [--focus <file>] <path>")
     val root = GradleRoot.of(target) ?: error("no Gradle project at or above $target")
     val report = StandaloneProject.open(ClasspathCache.default().read(root)).use { project ->
         Checker.check(project, root.toPath(), focus)
@@ -94,7 +94,7 @@ private fun check(args: List<String>): Int {
 private fun run(arguments: Array<String>) {
     val graph = arguments.firstOrNull() == "--graph"
     val args = if (graph) arguments.drop(1) else arguments.toList()
-    val projectDir = File(args.getOrNull(0) ?: error("usage: visual-ide-engine [--graph] <gradle project dir> [extra source root …]"))
+    val projectDir = File(args.getOrNull(0) ?: error("usage: flowseam-engine [--graph] <gradle project dir> [extra source root …]"))
     val extraSources = args.drop(1).map { Paths.get(it).toAbsolutePath() }
 
     val gradle = GradleClasspath.read(projectDir.canonicalFile)

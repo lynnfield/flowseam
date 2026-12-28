@@ -17,6 +17,11 @@ the newcomer's introduction and install guide for the Claude plugin. `docs/devlo
 chronological dev diary/stream-of-consciousness, not documentation — don't treat it as a spec, but
 it's useful for *why* a given piece of code looks the way it does.
 
+**The name.** The product was called Visual IDE until 0.4.0 and is Flowseam since. Some old names
+stay on purpose: the format ids `visual-ide.graph` and `visual-ide.journal` and the `visual-ide.select`
+message (recordings made before the rename must keep loading), the Kotlin package
+`com.genovich.visualide`, the `VisualIDE` root Gradle build, and the frozen IntelliJ plugin.
+
 ## Code exploration
 
 This repo is indexed with `codebase-memory-mcp`. Use it **first** for any structural code
@@ -118,19 +123,19 @@ This is a Kotlin Multiplatform Gradle project; the modules with real work in the
   published from 2.5) that compiles `engine/`'s sources behind the second adapter,
   `StandaloneKotlinAnalysis` (PSI + standalone Analysis API → the same IR), plus `GradleClasspath`
   (reads a project's classpath through its own wrapper and an injected init script),
-  `StandaloneProject` (definitions, palette, compiler errors) and the `visual-ide-engine` CLI. What
+  `StandaloneProject` (definitions, palette, compiler errors) and the `flowseam-engine` CLI. What
   the Claude plugin (M3) runs. `cd engine-standalone && ./gradlew test`. Changes to the IR or a node
   must keep both adapters' tests green.
 - **`claude-plugin/`** — the product (M3): a Claude Code plugin with the `functions-based` skill, a
   `PostToolUse` hook (`scripts/check-edit`) and an MCP server (`.mcp.json` → `scripts/engine mcp`),
-  both running `engine-standalone/`'s `visual-ide-engine`, which `scripts/engine` downloads from the
+  both running `engine-standalone/`'s `flowseam-engine`, which `scripts/engine` downloads from the
   `engine-v<version>` release (pinned in `scripts/engine-version`, kept equal to
   `engine-standalone/build.gradle.kts`'s `version`) or finds built in the checkout. The repo root's
   `.claude-plugin/marketplace.json` makes the repo its marketplace. CI runs the hook on the demo and
   `claude plugin validate --strict`. See `docs/claude-plugin.md`.
-- **`viewer/`** — `visual-ide-viewer.html`, one self-contained page (no network, no libraries) that
+- **`viewer/`** — `flowseam-viewer.html`, one self-contained page (no network, no libraries) that
   draws the engine's graph JSON; `embed.mjs` bakes a graph into it; `examples/` holds GuessGame's
-  real graph (`visual-ide-engine --graph`), which CI regenerates and diffs. Foundation of M4's
+  real graph (`flowseam-engine --graph`), which CI regenerates and diffs. Foundation of M4's
   `show_flow`. See `docs/viewer.md`.
 - **`annotations/`** — `@Node`/`@Diagram` (package `com.genovich.components`, source retention),
   which generated classes carry but components 0.2.0 doesn't publish yet. The plugin tests attach
@@ -167,7 +172,7 @@ All commands run from the repo root using the Gradle wrapper.
 
 # Headless engine (separate build): tests, and the CLI on the demo project
 cd engine-standalone && ./gradlew test installDist
-build/install/visual-ide-engine/bin/visual-ide-engine ../demo/GuessGameDemo
+build/install/flowseam-engine/bin/flowseam-engine ../demo/GuessGameDemo
 ```
 
 Notes:

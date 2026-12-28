@@ -192,7 +192,7 @@ class StandaloneProject private constructor(
             val platform = jvmTarget?.let { JvmTarget.fromString(it) }
                 ?.let { JvmPlatforms.jvmPlatformByTargetVersion(it) }
                 ?: JvmPlatforms.defaultJvmPlatform
-            val disposable = Disposer.newDisposable("visual-ide-engine")
+            val disposable = Disposer.newDisposable("flowseam-engine")
             try {
                 val session = buildStandaloneAnalysisAPISession(disposable) {
                     registerSerializationPlugin()

@@ -111,11 +111,11 @@ class McpServerTest {
     fun `show_flow writes the viewer with the graph embedded`() {
         val project = demoCopy()
         val response = serve(project, call(1, "show_flow")).single()
-        val html = File(project, "build/visual-ide/flow.html")
+        val html = File(project, "build/flowseam/flow.html")
         assertThat(response.text()).startsWith("Wrote ${html.path}")
         assertThat(html.readText())
-            .contains("<title>GuessGame · Visual IDE</title>")
-            .contains("""<script type="application/json" id="visual-ide-graph">{""")
+            .contains("<title>GuessGame · Flowseam</title>")
+            .contains("""<script type="application/json" id="flowseam-graph">{""")
     }
 
     @Test
@@ -126,9 +126,9 @@ class McpServerTest {
             initializeWithApps,
             """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""",
             """{"jsonrpc":"2.0","id":3,"method":"resources/list"}""",
-            """{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"ui://visual-ide/flow"}}""",
+            """{"jsonrpc":"2.0","id":4,"method":"resources/read","params":{"uri":"ui://flowseam/flow"}}""",
             call(5, "show_flow"),
-            """{"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"ui://visual-ide/nope"}}""",
+            """{"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"ui://flowseam/nope"}}""",
         )
         val capabilities = responses[0]["result"]!!.jsonObject["capabilities"]!!.jsonObject
         assertThat(capabilities).containsKey("resources")
@@ -136,18 +136,18 @@ class McpServerTest {
         val showFlow = responses[1]["result"]!!.jsonObject["tools"]!!.jsonArray.map { it.jsonObject }
             .single { it["name"]!!.jsonPrimitive.content == "show_flow" }
         val meta = showFlow["_meta"]!!.jsonObject
-        assertThat(meta["ui"]!!.jsonObject["resourceUri"]!!.jsonPrimitive.content).isEqualTo("ui://visual-ide/flow")
-        assertThat(meta["ui/resourceUri"]!!.jsonPrimitive.content).isEqualTo("ui://visual-ide/flow")
+        assertThat(meta["ui"]!!.jsonObject["resourceUri"]!!.jsonPrimitive.content).isEqualTo("ui://flowseam/flow")
+        assertThat(meta["ui/resourceUri"]!!.jsonPrimitive.content).isEqualTo("ui://flowseam/flow")
 
         val listed = responses[2]["result"]!!.jsonObject["resources"]!!.jsonArray.single().jsonObject
-        assertThat(listed["uri"]!!.jsonPrimitive.content).isEqualTo("ui://visual-ide/flow")
+        assertThat(listed["uri"]!!.jsonPrimitive.content).isEqualTo("ui://flowseam/flow")
         assertThat(listed["mimeType"]!!.jsonPrimitive.content).isEqualTo("text/html;profile=mcp-app")
 
         val page = responses[3]["result"]!!.jsonObject["contents"]!!.jsonArray.single().jsonObject
         assertThat(page["mimeType"]!!.jsonPrimitive.content).isEqualTo("text/html;profile=mcp-app")
         assertThat(page["text"]!!.jsonPrimitive.content)
             .contains("ui/initialize")
-            .contains("""<script type="application/json" id="visual-ide-graph"></script>""")
+            .contains("""<script type="application/json" id="flowseam-graph"></script>""")
 
         val result = responses[4]["result"]!!.jsonObject
         assertThat(responses[4].isError()).isFalse()
@@ -175,7 +175,7 @@ class McpServerTest {
             assertThat(response["result"]!!.jsonObject).doesNotContainKey("structuredContent")
         }
         assertThat(shown.text()).startsWith("Wrote ").contains("flow.html")
-        assertThat(File(project, "build/visual-ide/flow.html").readText()).contains("GuessGame")
+        assertThat(File(project, "build/flowseam/flow.html").readText()).contains("GuessGame")
     }
 
     @Test
@@ -242,7 +242,7 @@ class McpServerTest {
         // Hosts without MCP Apps get the same marked flow as a file.
         assertThat(changed.text()).contains("The changes drawn on the flow: file://")
         assertThat(changed.text()).contains("publish it unchanged as a private artifact")
-        assertThat(File(project, "build/visual-ide/diff.html").readText()).contains("\"diff\"").contains("audit")
+        assertThat(File(project, "build/flowseam/diff.html").readText()).contains("\"diff\"").contains("audit")
 
         assertThat(missing.isError()).isTrue()
         assertThat(missing.text()).startsWith("No commit named `nope`")
@@ -318,12 +318,12 @@ class McpServerTest {
             .contains("#2 0.0.3.1.0 showResult [T]: TooHigh -> kotlin.Unit")
             .contains("#8 0.0.3.2.0 showResult [T]: Correct -> kotlin.Unit")
             .contains("Finished: the flow returned after exactly the recorded calls.")
-            .contains("build/visual-ide/run.html")
+            .contains("build/flowseam/run.html")
         val run = win["result"]!!.jsonObject["structuredContent"]!!.jsonObject["definitions"]!!.jsonArray.first().jsonObject["run"]!!.jsonObject
         assertThat(run["status"]!!.jsonPrimitive.content).isEqualTo("finished")
         assertThat(run["visits"]!!.jsonObject["0.0"]!!.jsonPrimitive.content).isEqualTo("3")
         assertThat(run["calls"]!!.jsonArray).hasSize(9)
-        assertThat(File(project, "build/visual-ide/run.html").readText()).contains("\"run\"")
+        assertThat(File(project, "build/flowseam/run.html").readText()).contains("\"run\"")
         assertThat(missing.isError()).isTrue()
 
         // A planted bug: compare gets the guess first. The old recording shows where it bites.

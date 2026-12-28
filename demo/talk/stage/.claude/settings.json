@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "mcp__plugin_visual-ide_visual-ide",
+      "mcp__plugin_flowseam_flowseam",
       "Bash(./gradlew *)",
       "Bash(git diff *)",
       "Bash(git log *)",

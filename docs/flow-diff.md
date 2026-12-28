@@ -24,9 +24,9 @@ project at a git revision.
   project's current classpath. No checkout, no second Gradle run. A root outside the repository
   is used as it is.
 - **The `flow_diff` MCP tool**: `path`, `base` (default `HEAD`). Text for the agent, the annotated
-  graph as `structuredContent`, and the same `ui://visual-ide/flow` MCP App as `show_flow`, so a
+  graph as `structuredContent`, and the same `ui://flowseam/flow` MCP App as `show_flow`, so a
   host with MCP Apps draws the new flow with the changes marked. Since 0.3.4 it also writes that view
-  to `build/visual-ide/diff.html` and returns the path, for hosts without MCP Apps (a terminal).
+  to `build/flowseam/diff.html` and returns the path, for hosts without MCP Apps (a terminal).
 - **The viewer**: teal outline for added boxes, amber for changed, a "Changes since the base" list
   in the side panel with links (removed steps link to the box they were in), legend entries only on
   a diff graph.

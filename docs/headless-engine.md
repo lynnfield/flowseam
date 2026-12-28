@@ -11,7 +11,7 @@ is what M3's MCP server and `PostToolUse` hook will call.
 |---|---|
 | `engine/` | A module of the root build with no dependency but the stdlib: the `ActionLayout` nodes, `ActionDefinition`, codegen, type inference, the palette's shape rules and the expression IR. Nodes are immutable data classes, so trees compare structurally. |
 | `plugin/` | Keeps the UAST adapter (`analysis/KotlinAnalysis.kt`) and the diagram UI. `ui/NodeViews.kt` renders the engine's nodes, which no longer carry `@Composable Render` or `MutableState`; an edit builds a new node and reports it through `onChange`. |
-| `engine-standalone/` | A Gradle build of its own, on Kotlin 2.5.0, that compiles `engine/`'s sources next to the second adapter: `StandaloneKotlinAnalysis` (PSI + Analysis API → IR), `GradleClasspath` (the project's wrapper plus an injected init script), `StandaloneProject` (opens a session; `definitions()`, `palette()`, `compilerErrors()`), and a `visual-ide-engine` CLI that prints what the engine sees. |
+| `engine-standalone/` | A Gradle build of its own, on Kotlin 2.5.0, that compiles `engine/`'s sources next to the second adapter: `StandaloneKotlinAnalysis` (PSI + Analysis API → IR), `GradleClasspath` (the project's wrapper plus an injected init script), `StandaloneProject` (opens a session; `definitions()`, `palette()`, `compilerErrors()`), and a `flowseam-engine` CLI that prints what the engine sees. |
 
 Why a separate build: the Analysis API is only published from 2.5.0 and needs a 2.5 compiler, while
 the frozen IntelliJ plugin stays on 2.2.21 to match its platform. The engine is pure Kotlin, so both
@@ -46,7 +46,7 @@ builds compile the same sources.
   `GuessGameAssembly.kt`; the imports variant parses to the same tree; the palette is exactly
   `whileActive` and `updateLoopUntil`. `GradleClasspathTest` reads the demo project's classpath
   through its own Gradle wrapper and opens it from that alone.
-- `build/install/visual-ide-engine/bin/visual-ide-engine ../demo/GuessGameDemo` prints the report in
+- `build/install/flowseam-engine/bin/flowseam-engine ../demo/GuessGameDemo` prints the report in
   about 5 s on a 4-core container, Gradle included. The distribution is 90 MB of jars (Compose is
   gone from it).
 

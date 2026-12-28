@@ -36,11 +36,11 @@ class ClasspathCache(private val directory: File) {
     }
 
     companion object {
-        /** `$VISUAL_IDE_CACHE`, else the plugin's data directory, else `~/.cache/visual-ide`. */
+        /** `$FLOWSEAM_CACHE`, else the plugin's data directory, else `~/.cache/flowseam`. */
         fun default(): ClasspathCache = ClasspathCache(
-            System.getenv("VISUAL_IDE_CACHE")?.let(::File)
+            System.getenv("FLOWSEAM_CACHE")?.let(::File)
                 ?: System.getenv("CLAUDE_PLUGIN_DATA")?.let { File(it, "cache") }
-                ?: File(System.getProperty("user.home"), ".cache/visual-ide"),
+                ?: File(System.getProperty("user.home"), ".cache/flowseam"),
         )
 
         private val skippedDirectories = setOf("build", ".gradle", ".git", ".idea", "node_modules", "out", ".kotlin")

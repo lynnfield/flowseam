@@ -83,13 +83,13 @@ jobs:
         if: env.MODE != 'skip'
         run: |
           cd engine-standalone/build/distributions
-          asset="visual-ide-engine-$VERSION.tar.gz"
+          asset="flowseam-engine-$VERSION.tar.gz"
           sha256sum "$asset" > "$asset.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$asset" "$asset.sha256" --clobber
           else
             # Creates the tag too, on the commit that was just tested.
             gh release create "$TAG" "$asset" "$asset.sha256" --target "$(git rev-parse HEAD)" \
-              --title "Visual IDE engine $VERSION" \
+              --title "Flowseam engine $VERSION" \
               --notes "The headless engine the Claude plugin downloads on first use. Needs Java 21+."
           fi

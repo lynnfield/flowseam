@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "visual-ide": {
+    "flowseam": {
       "command": "${CLAUDE_PLUGIN_ROOT}/scripts/engine",
       "args": ["mcp"]
     }

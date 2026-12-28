@@ -8,7 +8,7 @@ description: Record a run of functions-based Kotlin (com.genovich.components Act
 Every effect in a functions-based flow goes through a port, and every port is a constructor
 argument. So a run is fully described by its port calls: what each port got and what it answered.
 Record those calls once and the run can be drawn on the flow, compared with changed code, and played
-back as a test, with no mocks written by hand. The Visual IDE MCP server does the work; this skill is
+back as a test, with no mocks written by hand. The Flowseam MCP server does the work; this skill is
 the order to do it in.
 
 ## Steps
@@ -36,7 +36,7 @@ the order to do it in.
 4. **Show it.** Call `trace_run` with the journal. It places every recorded call on the flow (node
    ids like `0.0.2`) and says whether the run finished, stopped while waiting at a T-function, or
    diverges from the code as it is now. Where the host shows MCP Apps the flow is drawn with the run
-   on it; otherwise give the user `build/visual-ide/run.html`. Explain the run from it: which
+   on it; otherwise give the user `build/flowseam/run.html`. Explain the run from it: which
    answers the outside world gave, which arm each `when` took, where it stopped.
 5. **Pin it down.** Call `replay` with the journal. It writes `<Name><Run>ReplayTest.kt`: every port
    answers from the recording, and the test fails at the first call the code makes differently.

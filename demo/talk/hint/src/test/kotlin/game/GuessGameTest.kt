@@ -43,7 +43,7 @@ class GuessGameTest {
         try {
             withTimeout(5_000) { game(Round(secret = 42)) }
         } finally {
-            journal.writeTo(File("build/visual-ide/journals/$run.journal.json"))
+            journal.writeTo(File("build/flowseam/journals/$run.journal.json"))
         }
         player.cancel()
         shown
