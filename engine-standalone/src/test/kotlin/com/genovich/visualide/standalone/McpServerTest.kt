@@ -156,7 +156,7 @@ class McpServerTest {
         val guessGame = graph["definitions"]!!.jsonArray.single().jsonObject
         assertThat(guessGame["name"]!!.jsonPrimitive.content).isEqualTo("GuessGame")
         assertThat(guessGame["inputType"]!!.jsonPrimitive.content).isEqualTo("kotlin.Int")
-        assertThat(responses[4].text()).startsWith("Wrote ")
+        assertThat(responses[4].text()).startsWith("Wrote ").contains("shows the user the same drawing", "don't draw the flow again")
 
         assertThat(responses[5]["error"]!!.jsonObject["code"]!!.jsonPrimitive.content).isEqualTo("-32002")
     }
@@ -174,7 +174,7 @@ class McpServerTest {
             assertThat(response.isError()).isFalse()
             assertThat(response["result"]!!.jsonObject).doesNotContainKey("structuredContent")
         }
-        assertThat(shown.text()).startsWith("Wrote ").contains("flow.html").contains("don't draw the flow again")
+        assertThat(shown.text()).startsWith("Wrote ").contains("open it in a browser", "don't draw the flow again").doesNotContain("shows the user the same drawing")
         assertThat(File(project, "build/flowseam/flow.html").readText()).contains("GuessGame")
     }
 

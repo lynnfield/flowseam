@@ -26,6 +26,9 @@ In the Claude desktop app, Code tab, as local sessions: one in `live/`, one in `
 drawn in the conversation. Each copy's `.claude/settings.json` allows the plugin's tools, Gradle and the
 read-only git commands, so no permission prompt interrupts the recording.
 
+Turn Flowseam off in your claude.ai account's plugins first, then quit the app completely and open it
+again: with a copy in both places the app doesn't draw the picture.
+
 If the picture doesn't show up in the conversation, ask Claude for a link to the HTML file: it opens in
 the app's Browser pane.
 

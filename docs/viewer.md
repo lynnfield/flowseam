@@ -82,8 +82,10 @@ Claude about this node" later; nothing consumes it yet.
   page's `ui/initialize` → `initialized` → `tool-result` round trip, drawn with Playwright).
   A host can announce MCP Apps and still show nothing: Claude Desktop 20.3155 (Code tab, 2026-12-28)
   got the graph but drew no view while Flowseam was installed both on the computer and in the
-  claude.ai account. Its logs point at the two servers' equal names; not confirmed. So every result
-  names the HTML file, and tells Claude not to sketch the flow itself in its place.
+  claude.ai account (the two servers have the same name). With the account's copy off and the app
+  restarted, the view appeared. The engine can't tell the difference, so every result still names the
+  HTML file. It also tells Claude whether the host draws the view and not to draw the flow again
+  itself: until 0.4.1 Claude added a Mermaid chart next to the view.
 - **Anywhere else**: it's a static file; open it in a browser.
 
 ## Editing: not in v1
