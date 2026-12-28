@@ -611,11 +611,15 @@ class McpServer(
 
         /**
          * How the user gets to see a view written to [file]. In a cloud session the file is on a machine
-         * they have no access to, so the link alone would lead nowhere.
+         * they have no access to, so the link alone would lead nowhere. A host can say it draws MCP Apps and
+         * still leave a view out (docs/viewer.md), and the engine can't tell: so the link is always there, and
+         * Claude is told not to replace the view with a sketch of its own.
          */
         private fun openIt(file: File) =
             "file://${file.path} (open it in a browser). If you run in the cloud, the user can't open that " +
-                "file: publish it unchanged as a private artifact, or attach it to your reply."
+                "file: publish it unchanged as a private artifact, or attach it to your reply. That view is the " +
+                "drawing: don't draw the flow again yourself as text, Mermaid or SVG. In your reply, link the " +
+                "file for a user who doesn't see the view in the conversation."
 
         private fun props(vararg properties: Pair<String, JsonObject>) = JsonObject(properties.toMap())
 

@@ -79,8 +79,11 @@ Claude about this node" later; nothing consumes it yet.
   resource (`text/html;profile=mcp-app`, the same bytes as `flowseam-viewer.html`, empty slot) and
   `show_flow` points at it with `_meta.ui.resourceUri`, returning the graph as `structuredContent`.
   Hosts without MCP Apps get the file `show_flow` also writes. Checked against a stub host (the
-  page's `ui/initialize` → `initialized` → `tool-result` round trip, drawn with Playwright); not yet
-  in a real host.
+  page's `ui/initialize` → `initialized` → `tool-result` round trip, drawn with Playwright).
+  A host can announce MCP Apps and still show nothing: Claude Desktop 20.3155 (Code tab, 2026-12-28)
+  got the graph but drew no view while Flowseam was installed both on the computer and in the
+  claude.ai account. Its logs point at the two servers' equal names; not confirmed. So every result
+  names the HTML file, and tells Claude not to sketch the flow itself in its place.
 - **Anywhere else**: it's a static file; open it in a browser.
 
 ## Editing: not in v1

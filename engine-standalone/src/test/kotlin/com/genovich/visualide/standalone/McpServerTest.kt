@@ -174,7 +174,7 @@ class McpServerTest {
             assertThat(response.isError()).isFalse()
             assertThat(response["result"]!!.jsonObject).doesNotContainKey("structuredContent")
         }
-        assertThat(shown.text()).startsWith("Wrote ").contains("flow.html")
+        assertThat(shown.text()).startsWith("Wrote ").contains("flow.html").contains("don't draw the flow again")
         assertThat(File(project, "build/flowseam/flow.html").readText()).contains("GuessGame")
     }
 
