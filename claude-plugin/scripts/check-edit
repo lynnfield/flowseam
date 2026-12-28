@@ -33,7 +33,7 @@ root="${root:-${candidate:-}}"
 grep -rqs --include='*.kt' --exclude-dir=build --exclude-dir=.gradle --exclude-dir=.git \
   'com\.genovich\.components' "$root" || exit 0
 
-errors="$(mktemp "${TMPDIR:-/tmp}/visual-ide-check.XXXXXX")"
+errors="$(mktemp "${TMPDIR:-/tmp}/flowseam-check.XXXXXX")"
 trap 'rm -f "$errors"' EXIT
 report="$("$here/engine" check --focus "$file" "$root" 2>"$errors")"
 status=$?
@@ -41,18 +41,18 @@ case "$status" in
   0) exit 0 ;;
   3)
     {
-      printf 'Visual IDE check after editing %s:\n%s\n' "${file#"$root"/}" "$report"
+      printf 'Flowseam check after editing %s:\n%s\n' "${file#"$root"/}" "$report"
       printf 'Fix these so the flow diagram reads the code as written (shape rules: the functions-based skill).\n'
     } >&2
     exit 2 ;;
   4) # no Java 21+: the launcher's own message says what to install
-    grep '^visual-ide:' "$errors" >&2
+    grep '^flowseam:' "$errors" >&2
     exit 1 ;;
   *)
     # Gradle says what is wrong between "What went wrong" and "Try"; else the end of the output.
     reason="$(sed -n '/^\* What went wrong:/,/^\* Try:/p' "$errors" | sed '1d;/^\* Try:/d;/^$/d' | head -n 8)"
     [[ -n "$reason" ]] || reason="$(grep -v '^Picked up' "$errors" | tail -n 5)"
-    message="visual-ide: the engine failed (exit $status); edit not checked."$'\n'"$reason"
+    message="flowseam: the engine failed (exit $status); edit not checked."$'\n'"$reason"
     json="$(json_string "$message")"
     printf '{"systemMessage":%s,"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":%s}}\n' "$json" "$json"
     exit 0 ;;

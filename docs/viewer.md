@@ -1,7 +1,7 @@
 # The standalone flow viewer
 
-`viewer/visual-ide-viewer.html` is one self-contained page (inline CSS and JS, no network, no
-libraries, ~40 KB) that draws a Visual IDE flow from the engine's graph JSON (`docs/graph-json.md`).
+`viewer/flowseam-viewer.html` is one self-contained page (inline CSS and JS, no network, no
+libraries, ~40 KB) that draws a Flowseam flow from the engine's graph JSON (`docs/graph-json.md`).
 It is how Claude, or anything else that can show a web page, shows the logic diagram without an IDE,
 and it is the foundation of M4's `show_flow` view: M4 adds real port types and flow diffs to the JSON
 and to this page, not a second renderer.
@@ -50,7 +50,7 @@ and to this page, not a second renderer.
 
 ## What it accepts
 
-The page has an empty `<script type="application/json" id="visual-ide-graph">` slot and four other
+The page has an empty `<script type="application/json" id="flowseam-graph">` slot and four other
 ways in; all take the whole graph object (or `{ "graph": … }`, or a single definition):
 
 | Channel | Use |
@@ -58,8 +58,8 @@ ways in; all take the whole graph object (or `{ "graph": … }`, or a single def
 | Embedded JSON in the slot | A file that opens anywhere: a Claude artifact, an attachment, a static host. `node viewer/embed.mjs graph.json out.html` fills it. |
 | MCP Apps (`ui/initialize`, then `ui/notifications/tool-result`) | M4's `show_flow`: the graph is the tool result's `structuredContent` (or JSON text content). The page sends `ui/initialize` when framed, then `ui/notifications/initialized` and `size-changed`. |
 | `postMessage({ type: "visual-ide.graph", graph })` | Any embedding page (a docs site, a future VS Code webview). |
-| `window.VisualIde.load(graph)` | Scripts on the same page; also `select(id)`, `onSelect(callback)`, `graph`. |
-| Drop, **Open…**, or paste | A person with a `.graph.json` from `visual-ide-engine --graph`. |
+| `window.Flowseam.load(graph)` | Scripts on the same page; also `select(id)`, `onSelect(callback)`, `graph`. |
+| Drop, **Open…**, or paste | A person with a `.graph.json` from `flowseam-engine --graph`. |
 
 Loading a new graph for the same definition keeps the selection, folds and unfolded calls (ids are structural), so a
 host can push a fresh graph after every edit Claude makes.
@@ -72,11 +72,11 @@ Claude about this node" later; nothing consumes it yet.
 
 ## How it gets into Claude
 
-- **As an artifact** (works today, in claude.ai and the apps): `visual-ide-engine --graph <dir>` →
+- **As an artifact** (works today, in claude.ai and the apps): `flowseam-engine --graph <dir>` →
   `node viewer/embed.mjs` → publish the HTML. `viewer/examples/guess-game.html` is GuessGame built
   this way.
-- **As an MCP App** (M4, done): the plugin's MCP server serves the page as the `ui://visual-ide/flow`
-  resource (`text/html;profile=mcp-app`, the same bytes as `visual-ide-viewer.html`, empty slot) and
+- **As an MCP App** (M4, done): the plugin's MCP server serves the page as the `ui://flowseam/flow`
+  resource (`text/html;profile=mcp-app`, the same bytes as `flowseam-viewer.html`, empty slot) and
   `show_flow` points at it with `_meta.ui.resourceUri`, returning the graph as `structuredContent`.
   Hosts without MCP Apps get the file `show_flow` also writes. Checked against a stub host (the
   page's `ui/initialize` → `initialized` → `tool-result` round trip, drawn with Playwright); not yet

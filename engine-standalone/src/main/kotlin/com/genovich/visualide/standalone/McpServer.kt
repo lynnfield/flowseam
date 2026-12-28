@@ -87,7 +87,7 @@ class McpServer(
                     putJsonObject("extensions") { putJsonObject(MCP_APPS_EXTENSION) { putJsonArray("mimeTypes") { add(JsonPrimitive(MCP_APP_MIME_TYPE)) } } }
                 }
                 putJsonObject("serverInfo") {
-                    put("name", "visual-ide")
+                    put("name", "flowseam")
                     put("version", VERSION)
                 }
                 put("instructions", INSTRUCTIONS)
@@ -100,7 +100,7 @@ class McpServer(
                     add(buildJsonObject {
                         put("uri", FLOW_VIEW_URI)
                         put("name", "flow")
-                        put("title", "Visual IDE flow")
+                        put("title", "Flowseam flow")
                         put("description", "The flow viewer: draws the graph a show_flow result carries.")
                         put("mimeType", MCP_APP_MIME_TYPE)
                     })
@@ -294,13 +294,13 @@ class McpServer(
         },
         Tool(
             name = "show_flow",
-            description = "Draw the project's Action classes as a flow diagram for the user to review: each step with what goes in and comes out, and the T-functions (where the program waits on the UI or the outside world) marked. In hosts that support MCP Apps the diagram appears in the conversation; it is also written as a self-contained HTML file (no network) to <project>/build/visual-ide/flow.html, whose path is returned for hosts that don't.",
+            description = "Draw the project's Action classes as a flow diagram for the user to review: each step with what goes in and comes out, and the T-functions (where the program waits on the UI or the outside world) marked. In hosts that support MCP Apps the diagram appears in the conversation; it is also written as a self-contained HTML file (no network) to <project>/build/flowseam/flow.html, whose path is returned for hosts that don't.",
             properties = props(pathProperty),
             uiResource = FLOW_VIEW_URI,
         ) { arguments ->
             withProject(arguments) { root, project ->
                 val graph = flowGraphOf(root, project)
-                val file = root.resolve("build/visual-ide/flow.html").toFile()
+                val file = root.resolve("build/flowseam/flow.html").toFile()
                 file.parentFile.mkdirs()
                 file.writeText(Viewer.embed(graph))
                 toolResult(
@@ -313,7 +313,7 @@ class McpServer(
         },
         Tool(
             name = "flow_diff",
-            description = "Show what a change does to the logic: compares the flow graph of the project's Action classes now (the working tree) with the same project at a git revision (default HEAD), and lists the definitions, ports (types, T-functions) and steps added, removed or changed. Steps are matched by content, so an inserted step is one change. In hosts that support MCP Apps the new flow is drawn with the changes marked; it is also written to <project>/build/visual-ide/diff.html. Use it to review a change before committing, or against a branch's base (e.g. `main`).",
+            description = "Show what a change does to the logic: compares the flow graph of the project's Action classes now (the working tree) with the same project at a git revision (default HEAD), and lists the definitions, ports (types, T-functions) and steps added, removed or changed. Steps are matched by content, so an inserted step is one change. In hosts that support MCP Apps the new flow is drawn with the changes marked; it is also written to <project>/build/flowseam/diff.html. Use it to review a change before committing, or against a branch's base (e.g. `main`).",
             properties = props(
                 pathProperty,
                 "base" to stringProperty("The git revision to compare with: a commit, branch or tag (default HEAD, the last commit)."),
@@ -323,7 +323,7 @@ class McpServer(
             val base = arguments.string("base")?.takeIf { it.isNotBlank() } ?: "HEAD"
             withProject(arguments) { root, project ->
                 val now = flowGraphOf(root, project)
-                val scratch = Files.createTempDirectory("visual-ide-base")
+                val scratch = Files.createTempDirectory("flowseam-base")
                 try {
                     val before = try {
                         openAtRevision(root.toFile(), base, scratch).use { flowGraphOf(scratch, it) }
@@ -332,7 +332,7 @@ class McpServer(
                     }
                     val diff = FlowDiff.of(before, now)
                     val marked = diff.annotate(now)
-                    val file = root.resolve("build/visual-ide/diff.html").toFile()
+                    val file = root.resolve("build/flowseam/diff.html").toFile()
                     file.parentFile.mkdirs()
                     file.writeText(Viewer.embed(marked))
                     toolResult(
@@ -347,7 +347,7 @@ class McpServer(
         },
         Tool(
             name = "record",
-            description = "Set up recording of an Action class's runs (M5): writes two generated files into the project's tests, in the class's package: RunJournal.kt (logs every call of a wrapped Action and writes a visual-ide.journal JSON file; no library needed) and <Name>Recording.kt (<Name>Assembly with the same parameters, every port and the run recorded; a class with no <Name>Assembly.kt is built through its own constructor, every port a parameter). In a test, build the class with <Name>Recording(journal = RunJournal(\"pkg.Name\"), ...) instead of <Name>Assembly(...), run it, then journal.writeTo(File(\"build/visual-ide/journals/<run>.journal.json\")). Read the journal back with trace_run.",
+            description = "Set up recording of an Action class's runs (M5): writes two generated files into the project's tests, in the class's package: RunJournal.kt (logs every call of a wrapped Action and writes a visual-ide.journal JSON file; no library needed) and <Name>Recording.kt (<Name>Assembly with the same parameters, every port and the run recorded; a class with no <Name>Assembly.kt is built through its own constructor, every port a parameter). In a test, build the class with <Name>Recording(journal = RunJournal(\"pkg.Name\"), ...) instead of <Name>Assembly(...), run it, then journal.writeTo(File(\"build/flowseam/journals/<run>.journal.json\")). Read the journal back with trace_run.",
             properties = props(
                 pathProperty,
                 "class" to stringProperty("The Action class (its simple or fully qualified name)."),
@@ -383,14 +383,14 @@ class McpServer(
                     append("\n\nIn a test:\n")
                     append("  val journal = ${Recording.JOURNAL_CLASS}(\"$qualifiedName\")\n")
                     append("  val action = $name${Recording.SUFFIX}(journal = journal, /* ${if (constructor) "every port of $name" else "the same arguments as $name${com.genovich.visualide.actions.ActionDefinition.ASSEMBLY_SUFFIX}"} */)\n")
-                    append("  try { action(input) } finally { journal.writeTo(java.io.File(\"build/visual-ide/journals/<run>.journal.json\")) }\n")
+                    append("  try { action(input) } finally { journal.writeTo(java.io.File(\"build/flowseam/journals/<run>.journal.json\")) }\n")
                     append("Then trace_run with that journal.")
                 }, isError = false)
             }
         },
         Tool(
             name = "trace_run",
-            description = "Place a recorded run (a visual-ide.journal JSON file: every port call of one run, in order) on its Action class's flow: which node made each call, the values at each T-function, and whether the run finished, stopped while waiting at a T-function, or diverged from the flow as the code is now (the first call the code would make differently). Use it to explain what a recorded run did, or to see where a change breaks an old recording. In hosts that support MCP Apps the flow is drawn with the run on it (the path taken, how often each step ran, the values at each T-function, the divergence); it is also written to <project>/build/visual-ide/run.html.",
+            description = "Place a recorded run (a visual-ide.journal JSON file: every port call of one run, in order) on its Action class's flow: which node made each call, the values at each T-function, and whether the run finished, stopped while waiting at a T-function, or diverged from the flow as the code is now (the first call the code would make differently). Use it to explain what a recorded run did, or to see where a change breaks an old recording. In hosts that support MCP Apps the flow is drawn with the run on it (the path taken, how often each step ran, the values at each T-function, the divergence); it is also written to <project>/build/flowseam/run.html.",
             properties = props(
                 pathProperty,
                 "journal" to stringProperty("The journal file (absolute, or relative to the session's project directory)."),
@@ -415,7 +415,7 @@ class McpServer(
                 val graph = flowGraphOf(root, project).let { full ->
                     full.copy(definitions = listOf(definition.copy(run = trace)) + full.definitions.filter { it.name != simpleName })
                 }
-                val file = root.resolve("build/visual-ide/run.html").toFile()
+                val file = root.resolve("build/flowseam/run.html").toFile()
                 file.parentFile.mkdirs()
                 file.writeText(Viewer.embed(graph))
                 toolResult(
@@ -598,10 +598,10 @@ class McpServer(
         /** MCP Apps (the `io.modelcontextprotocol/ui` extension): the viewer as an in-chat view. */
         const val MCP_APPS_EXTENSION = "io.modelcontextprotocol/ui"
         const val MCP_APP_MIME_TYPE = "text/html;profile=mcp-app"
-        const val FLOW_VIEW_URI = "ui://visual-ide/flow"
+        const val FLOW_VIEW_URI = "ui://flowseam/flow"
 
         private val INSTRUCTIONS = """
-            Visual IDE reads functions-based Kotlin (com.genovich.components Action classes) as flow diagrams.
+            Flowseam reads functions-based Kotlin (com.genovich.components Action classes) as flow diagrams.
             After editing an Action class run `check`; `parse` shows how the engine reads a class; `generate`
             writes its <Name>Assembly.kt and <Name>UiStateFlow.kt; `show_flow` draws the flow for the user.
             Runs: `record` sets up recording a run in a test, `trace_run` draws a recorded run on the flow,
@@ -634,12 +634,12 @@ class McpServer(
     }
 }
 
-/** The standalone viewer (`viewer/visual-ide-viewer.html`, bundled as a resource) with a graph baked in, as `viewer/embed.mjs` does. */
+/** The standalone viewer (`viewer/flowseam-viewer.html`, bundled as a resource) with a graph baked in, as `viewer/embed.mjs` does. */
 object Viewer {
-    private const val SLOT = """<script type="application/json" id="visual-ide-graph"></script>"""
+    private const val SLOT = """<script type="application/json" id="flowseam-graph"></script>"""
 
     /** The page as shipped, with an empty slot: what the MCP App serves; the graph arrives as the tool result. */
-    fun page(): String = checkNotNull(Viewer::class.java.getResource("/visual-ide-viewer.html")) { "viewer not bundled" }.readText()
+    fun page(): String = checkNotNull(Viewer::class.java.getResource("/flowseam-viewer.html")) { "viewer not bundled" }.readText()
 
     fun embed(graph: FlowGraph): String {
         val viewer = page()
@@ -647,8 +647,8 @@ object Viewer {
         // Escaping `<` keeps a `</script>` inside the code strings from closing the element early.
         val json = GraphJson.write(graph).replace("<", "\\u003c")
         return viewer
-            .replace(SLOT, """<script type="application/json" id="visual-ide-graph">$json</script>""")
-            .replace("<title>Visual IDE flow viewer</title>", "<title>${graph.definitions.joinToString { it.name }} · Visual IDE</title>")
+            .replace(SLOT, """<script type="application/json" id="flowseam-graph">$json</script>""")
+            .replace("<title>Flowseam flow viewer</title>", "<title>${graph.definitions.joinToString { it.name }} · Flowseam</title>")
     }
 }
 

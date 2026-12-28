@@ -41,7 +41,7 @@ jobs:
       # (graph JSON format or GuessGame drifted without updating viewer/examples).
       - name: Check the viewer example is current
         run: |
-          engine-standalone/build/install/visual-ide-engine/bin/visual-ide-engine --graph demo/GuessGameDemo > viewer/examples/guess-game.graph.json
+          engine-standalone/build/install/flowseam-engine/bin/flowseam-engine --graph demo/GuessGameDemo > viewer/examples/guess-game.graph.json
           node viewer/embed.mjs viewer/examples/guess-game.graph.json viewer/examples/guess-game.html
           git diff --exit-code -- viewer/examples
 

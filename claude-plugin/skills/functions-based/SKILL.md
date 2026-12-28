@@ -1,6 +1,6 @@
 ---
 name: functions-based
-description: Write or change functions-based Kotlin, where logic is Action classes from com.genovich.components and every UI or outside-world interaction is a T-function port. Use when editing a class extending com.genovich.components.Action, its <Name>Assembly or <Name>UiStateFlow, or when asked to build a feature in this architecture, so the Visual IDE engine can read the code as a flow diagram.
+description: Write or change functions-based Kotlin, where logic is Action classes from com.genovich.components and every UI or outside-world interaction is a T-function port. Use when editing a class extending com.genovich.components.Action, its <Name>Assembly or <Name>UiStateFlow, or when asked to build a feature in this architecture, so the Flowseam engine can read the code as a flow diagram.
 ---
 
 # Functions-based Kotlin
@@ -12,7 +12,7 @@ callback to something outside, and the flow continues when that outside part ans
 
 In code, a function is an `Action<In, Out>` from `com.genovich.components` (a `suspend (In) -> Out`
 object). A composite `Action` takes the `Action`s it uses as constructor parameters, its **ports**,
-and composes them in `invoke`. The Visual IDE engine reads `invoke` as a flow diagram, so the body
+and composes them in `invoke`. The Flowseam engine reads `invoke` as a flow diagram, so the body
 has to follow a small grammar. Anything outside it doesn't parse, and the edit hook tells you where.
 
 ## The files of one feature
@@ -204,4 +204,4 @@ the `replay` skill (`record`, `trace_run`, `replay`).
 - Android projects resolve through the Gradle init script; multi-module apps are untested.
 - The engine runs on Java 21+. The launcher finds one by itself (`JAVA_HOME`, `java` on PATH,
   Gradle's own JDKs, the usual install places); if it reports that none was found, tell the user to
-  install one or set `VISUAL_IDE_JAVA_HOME`, rather than working around the failing check.
+  install one or set `FLOWSEAM_JAVA_HOME`, rather than working around the failing check.

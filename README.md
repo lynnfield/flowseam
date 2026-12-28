@@ -1,8 +1,8 @@
-# Visual IDE
+# Flowseam
 
-**AI writes the functions. Visual IDE shows you what they do, and where they touch the world.**
+**AI writes the functions. Flowseam shows you what they do, and where they touch the world.**
 
-Visual IDE is a [Claude Code](https://code.claude.com/docs) plugin for Kotlin. Claude writes your
+Flowseam is a [Claude Code](https://code.claude.com/docs) plugin for Kotlin. Claude writes your
 app's logic as small functions that combine into bigger ones, a hook checks every edit, and you
 review the result as a flow diagram read from the code itself.
 
@@ -13,13 +13,13 @@ review the result as a flow diagram read from the code itself.
 In Claude Code:
 
 ```
-/plugin marketplace add lynnfield/visual-ide
-/plugin install visual-ide@visual-ide
+/plugin marketplace add lynnfield/flowseam
+/plugin install flowseam@flowseam
 ```
 
 In the Claude desktop app, start a local session in the Code tab, click **+** next to the prompt box,
 open the plugin browser (**Add plugins**, or **Plugins > Browse plugins**), add the marketplace
-`lynnfield/visual-ide` and install **visual-ide**.
+`lynnfield/flowseam` and install **flowseam**.
 
 You need macOS or Linux and Java 21 or newer. The first session downloads the engine that reads your
 code (about 85 MB, once). It runs on your machine.
@@ -29,8 +29,8 @@ code (about 85 MB, once). It runs on your machine.
 The repo has a small game to play with:
 
 ```bash
-git clone https://github.com/lynnfield/visual-ide.git
-cd visual-ide/demo/GuessGameDemo
+git clone https://github.com/lynnfield/flowseam.git
+cd flowseam/demo/GuessGameDemo
 claude
 ```
 
@@ -48,7 +48,7 @@ In the desktop app, start a local session in that `GuessGameDemo` folder instead
 An AI agent produces code faster than anyone can review it. A diff tells you which lines changed. It
 doesn't tell you how the logic flows now, or that the code started calling something new.
 
-Visual IDE relies on a way of writing apps, functions-based development, where the logic is the core
+Flowseam relies on a way of writing apps, functions-based development, where the logic is the core
 and everything else is built around it. It has two rules.
 
 **1. Every step is a function, and functions combine into bigger functions.** A function is an
@@ -149,7 +149,7 @@ Then describe a feature and say which parts talk to the outside world:
 
 Claude writes the function and its test, and generates the wiring and the state your UI renders.
 
-To review a branch or a pull request as a flow, run `/visual-ide:review-flow`.
+To review a branch or a pull request as a flow, run `/flowseam:review-flow`.
 
 ## What works today
 
@@ -165,17 +165,19 @@ To review a branch or a pull request as a flow, run `/visual-ide:review-flow`.
 
 ## If something doesn't work
 
-- **The `visual-ide` server fails to connect, or the check can't run.** Usually no Java 21 was found.
-  Install one (`brew install openjdk@21`, or any other JDK 21+), or set `VISUAL_IDE_JAVA_HOME` to one
+- **The `flowseam` server fails to connect, or the check can't run.** Usually no Java 21 was found.
+  Install one (`brew install openjdk@21`, or any other JDK 21+), or set `FLOWSEAM_JAVA_HOME` to one
   you have, then restart Claude Code.
 - **The first check is slow.** It asks Gradle for your project's classpath. That is cached until a
   build file changes.
-- **You want a newer version.** Run `claude plugin update visual-ide@visual-ide` in your shell.
+- **You want a newer version.** Run `claude plugin update flowseam@flowseam` in your shell.
+- **You installed it as Visual IDE.** Remove the old one, then install again as above:
+  `claude plugin marketplace remove visual-ide`.
 
 - **You work in a claude.ai project.** It needs a little setup:
   [In a claude.ai project](docs/claude-plugin.md#in-a-claudeai-project).
 
-[Open an issue](https://github.com/lynnfield/visual-ide/issues) for anything else.
+[Open an issue](https://github.com/lynnfield/flowseam/issues) for anything else.
 
 ## Learn more
 

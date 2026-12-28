@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visual IDE flow viewer</title>
-<meta name="claude:search" content="An interactive flow diagram viewer for Visual IDE programs. It draws a program's logic as nested boxes, with the steps that talk to the outside world (T-functions) highlighted in orange; you pan, zoom, fold boxes and click a step to inspect its ports, types and generated Kotlin code. Similar to a flowchart or node-graph viewer.">
+<title>Flowseam flow viewer</title>
+<meta name="claude:search" content="An interactive flow diagram viewer for Flowseam programs. It draws a program's logic as nested boxes, with the steps that talk to the outside world (T-functions) highlighted in orange; you pan, zoom, fold boxes and click a step to inspect its ports, types and generated Kotlin code. Similar to a flowchart or node-graph viewer.">
 <!--
-  Visual IDE flow viewer: one self-contained page (no network, no dependencies) that draws the
+  Flowseam flow viewer: one self-contained page (no network, no dependencies) that draws the
   engine's graph JSON (docs/graph-json.md). It takes a graph in any of these ways (docs/viewer.md):
-    1. embedded:   <script type="application/json" id="visual-ide-graph">…</script> below
-    2. JS:         window.VisualIde.load(graph)
+    1. embedded:   <script type="application/json" id="flowseam-graph">…</script> below
+    2. JS:         window.Flowseam.load(graph)
     3. postMessage {type: "visual-ide.graph", graph} from the embedding page
     4. MCP Apps:   ui/notifications/tool-result, graph in structuredContent (or structuredContent.graph)
     5. by hand:    drop or open a .graph.json file, or paste JSON
@@ -156,7 +156,7 @@
 <body>
 <div id="app">
   <header>
-    <h1>Visual IDE</h1>
+    <h1>Flowseam</h1>
     <div class="tabs" id="defs" role="tablist" aria-label="Definitions"></div>
     <span class="spacer"></span>
     <button id="effects" aria-pressed="false" title="Dim everything but the T-functions (t)">T-functions only</button>
@@ -183,7 +183,7 @@
     <div id="empty"><div>
       <p><b>No graph loaded.</b></p>
       <p>Drop a <code>.graph.json</code> here, use <b>Open…</b>, or paste the JSON.<br>
-      Make one with <code>visual-ide-engine --graph &lt;project dir&gt;</code>.</p>
+      Make one with <code>flowseam-engine --graph &lt;project dir&gt;</code>.</p>
     </div></div>
     <div id="legend">
       <span><i style="background:var(--effect)"></i>T-function (talks to the outside)</span>
@@ -200,7 +200,7 @@
 </div>
 
 <!-- A host that serves this page with a graph replaces this element's content (docs/viewer.md). -->
-<script type="application/json" id="visual-ide-graph"></script>
+<script type="application/json" id="flowseam-graph"></script>
 
 <script>
 (() => {
@@ -222,19 +222,19 @@
     allValues: false,
     view: { x: 0, y: 0, k: 1 },
     codeTab: "function",
-    chosenDir: (() => { try { return localStorage.getItem("visual-ide.direction"); } catch (e) { return null; } })(),
+    chosenDir: (() => { try { return localStorage.getItem("flowseam.direction"); } catch (e) { return null; } })(),
     dir: "LR",            // chosenDir, or what suits the width
   };
   const els = new Map();  // id -> rendered <g>
-  const listeners = [];   // VisualIde.onSelect callbacks
+  const listeners = [];   // Flowseam.onSelect callbacks
 
   // ---- loading -------------------------------------------------------------------------------
   function load(input) {
     let graph = typeof input === "string" ? JSON.parse(input) : input;
     if (graph && graph.graph) graph = graph.graph;                    // {graph: …} wrappers
     if (graph && !graph.definitions && graph.nodes) graph = { format: "visual-ide.graph", version: 1, definitions: [graph] };
-    if (!graph || !Array.isArray(graph.definitions)) throw new Error("not a visual-ide graph: no definitions");
-    if (graph.version > 1) console.warn("visual-ide viewer: graph version", graph.version, "is newer than this viewer (1)");
+    if (!graph || !Array.isArray(graph.definitions)) throw new Error("not a flowseam graph: no definitions");
+    if (graph.version > 1) console.warn("flowseam viewer: graph version", graph.version, "is newer than this viewer (1)");
     const keep = state.def && graph.definitions.find((d) => d.name === state.def.name);
     state.graph = graph; runsFrom.clear();
     showDefinition(keep || startOf(graph.definitions), !!keep);
@@ -1099,7 +1099,7 @@
   }
   $("dir").onclick = () => {
     state.chosenDir = state.dir === "LR" ? "TB" : "LR";
-    try { localStorage.setItem("visual-ide.direction", state.chosenDir); } catch (e) { /* no storage: the default next time */ }
+    try { localStorage.setItem("flowseam.direction", state.chosenDir); } catch (e) { /* no storage: the default next time */ }
     setDir(state.chosenDir);
   };
   setDir(suitedDir());
@@ -1188,7 +1188,7 @@
     mcp.initId = rpcId++;
     window.parent.postMessage({ jsonrpc: "2.0", id: mcp.initId, method: "ui/initialize", params: {
       protocolVersion: "2026-01-26",
-      appInfo: { name: "visual-ide-viewer", version: "1" },
+      appInfo: { name: "flowseam-viewer", version: "1" },
       appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
     } }, "*");
   }
@@ -1196,14 +1196,14 @@
   stage.addEventListener("pointerdown", () => { state.userMoved = true; });
   stage.addEventListener("wheel", () => { state.userMoved = true; }, { passive: true });
 
-  window.VisualIde = {
+  window.Flowseam = {
     load: (g) => tryLoad(g),
     select: (id) => select(id),
     onSelect: (f) => listeners.push(f),
     get graph() { return state.graph; },
   };
 
-  const embedded = $("visual-ide-graph").textContent.trim();
+  const embedded = $("flowseam-graph").textContent.trim();
   if (embedded) tryLoad(embedded); else { renderTabs(); render(); renderSide(); }
 })();
 </script>

@@ -6,7 +6,7 @@ import java.nio.file.Path
 /**
  * A Gradle project's main compile classpath, Kotlin source roots and JVM target, as Gradle itself
  * reports them: the project's own wrapper runs with an injected init script
- * (`visual-ide-classpath.init.gradle`), so its build files stay untouched and no IDE is involved.
+ * (`flowseam-classpath.init.gradle`), so its build files stay untouched and no IDE is involved.
  * JVM projects, Kotlin Multiplatform modules with a JVM target, and Android modules (see the init
  * script, docs/spike-headless-parse.md for what Android needs and docs/multiplatform.md for
  * Multiplatform). Reading it runs a Gradle build: about a second with a warm daemon.
@@ -42,14 +42,14 @@ data class GradleClasspath(
     }
 
     companion object {
-        private const val INIT_SCRIPT = "/visual-ide-classpath.init.gradle"
+        private const val INIT_SCRIPT = "/flowseam-classpath.init.gradle"
 
         internal val initScriptText: String by lazy {
             checkNotNull(GradleClasspath::class.java.getResource(INIT_SCRIPT)).readText()
         }
 
         fun read(projectDir: File): GradleClasspath {
-            val initScript = File.createTempFile("visual-ide-classpath", ".init.gradle").apply {
+            val initScript = File.createTempFile("flowseam-classpath", ".init.gradle").apply {
                 deleteOnExit()
                 writeText(initScriptText)
             }
@@ -60,7 +60,7 @@ data class GradleClasspath(
                 // The task reads the project model while it runs, which the cache forbids. As a
                 // property, not `--no-configuration-cache`: a Gradle too old for it doesn't mind.
                 "-Dorg.gradle.configuration-cache=false",
-                "--init-script", initScript.path, "visualIdeClasspath",
+                "--init-script", initScript.path, "flowseamClasspath",
             )
             val process = ProcessBuilder(command).directory(projectDir).redirectErrorStream(true)
                 .apply { projectJavaHome(System.getenv(), environment()) }
@@ -73,7 +73,7 @@ data class GradleClasspath(
         /**
          * The launcher (`claude-plugin/scripts/engine`) may point `JAVA_HOME` at a JDK 21 it found
          * for the engine itself; the project's Gradle should still run on the JDK the user chose. It
-         * passes that one on as `VISUAL_IDE_PROJECT_JAVA_HOME` (empty when `JAVA_HOME` was unset),
+         * passes that one on as `FLOWSEAM_PROJECT_JAVA_HOME` (empty when `JAVA_HOME` was unset),
          * and this puts it back into [processEnvironment]. Without the variable nothing changes.
          */
         internal fun projectJavaHome(engineEnvironment: Map<String, String>, processEnvironment: MutableMap<String, String>) {
@@ -82,7 +82,7 @@ data class GradleClasspath(
             if (original.isEmpty()) processEnvironment.remove("JAVA_HOME") else processEnvironment["JAVA_HOME"] = original
         }
 
-        private const val PROJECT_JAVA_HOME = "VISUAL_IDE_PROJECT_JAVA_HOME"
+        private const val PROJECT_JAVA_HOME = "FLOWSEAM_PROJECT_JAVA_HOME"
 
         /**
          * The init script's output, a line each: `CP <path>`, `SRC <path>`, `COMMON <path>` (a source

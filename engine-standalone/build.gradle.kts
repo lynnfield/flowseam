@@ -14,7 +14,7 @@ plugins {
 // The engine release the Claude plugin downloads (claude-plugin/scripts/engine-version): bump both
 // together (and plugin.json); merging to main publishes release `engine-v<version>`
 // (.github/workflows/engine-release.yml).
-version = "0.3.11"
+version = "0.4.0"
 
 kotlin {
     jvmToolchain(21)
@@ -63,7 +63,7 @@ dependencies {
 
 application {
     mainClass.set("com.genovich.visualide.standalone.MainKt")
-    applicationName = "visual-ide-engine"
+    applicationName = "flowseam-engine"
     // The hook's report reaches Claude through stdout: UTF-8 whatever the machine's locale.
     applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
@@ -74,7 +74,7 @@ tasks.jar {
 
 // show_flow embeds the graph into the standalone viewer: ship the page inside the engine.
 tasks.processResources {
-    from("../viewer/visual-ide-viewer.html")
+    from("../viewer/flowseam-viewer.html")
 }
 
 // The release asset the plugin's launcher downloads: a .tar.gz unpacks with stock tools everywhere.

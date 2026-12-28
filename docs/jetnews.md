@@ -14,7 +14,7 @@ plugin, then write the numbers up here.
 
 ### Baseline (engine 0.2.0)
 
-`visual-ide-engine <JetNews>` in a cloud container with the Android SDK from `dl.google.com`
+`flowseam-engine <JetNews>` in a cloud container with the Android SDK from `dl.google.com`
 (`platforms;android-35`, `build-tools;35.0.0`, `sdk.dir` in `local.properties`):
 
 - **Classpath: no work needed.** All 45 files, 0 compiler errors, 57 s cold. The app module's
@@ -185,7 +185,7 @@ and races in `RunTrace` and `RunReplay`.
 The feature is upstream's next behaviour change after step 2, `f75013e6`: the screen the user is
 on (Home, an article, Interests) survives process death. A fresh headless `claude -p` on a Mac,
 with the plugin (engine 0.3.1) installed for a JetNews worktree only, got the feature and "write it
-the functions-based way with the visual-ide plugin". The operator only watched.
+the functions-based way with the flowseam plugin". The operator only watched.
 Result: lynnfield/compose-samples#6.
 
 | Measure (from the M6 plan) | Result |
@@ -206,7 +206,7 @@ Result: lynnfield/compose-samples#6.
   `initialize` that it draws MCP Apps (`capabilities.extensions["io.modelcontextprotocol/ui"]`);
   other hosts get the text and the HTML file's path.
 - `parse` (and `generate`, `record`) took only a simple class name; a fully qualified one now works.
-- `visual-ide-engine --help` took `--help` as a project path and printed a stack trace; it prints
+- `flowseam-engine --help` took `--help` as a project path and printed a stack trace; it prints
   usage now, and an unknown option says so.
 - The hook didn't catch a compiler error in `MainActivity.kt`, which isn't functions-based (Gradle
   did). The edited file is now compiled whether or not it uses `com.genovich.components`.

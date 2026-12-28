@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
-# Runs the Visual IDE engine (engine-standalone: a JVM app, ~90 MB of jars), first fetching the
+# Runs the Flowseam engine (engine-standalone: a JVM app, ~90 MB of jars), first fetching the
 # release pinned in ./engine-version into the plugin's data directory. Needs Java 21+, which it looks
 # for on every run (see find_java below) and, when none is found, says so on stderr and exits 4 every
 # time, not only on the first download. Where the engine comes from, first match wins:
-#   1. $VISUAL_IDE_ENGINE_HOME  (an unpacked distribution, e.g. engine-standalone/build/install/visual-ide-engine)
+#   1. $FLOWSEAM_ENGINE_HOME  (an unpacked distribution, e.g. engine-standalone/build/install/flowseam-engine)
 #   2. the repo checkout this plugin sits in, when it has been built (`./gradlew installDist` in engine-standalone)
 #   3. $CLAUDE_PLUGIN_DATA/engine-<version>, downloaded from the GitHub release `engine-v<version>`
-# `engine install` only makes sure (3) is there. $VISUAL_IDE_ENGINE_URL replaces the release's base URL
-# (a mirror; the release must hold visual-ide-engine-<version>.tar.gz and, optionally, its .sha256).
+# `engine install` only makes sure (3) is there. $FLOWSEAM_ENGINE_URL replaces the release's base URL
+# (a mirror; the release must hold flowseam-engine-<version>.tar.gz and, optionally, its .sha256).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 version="$(tr -d '[:space:]' < "$here/engine-version")"
-repo="lynnfield/visual-ide"
+repo="lynnfield/flowseam"
 
-data="${CLAUDE_PLUGIN_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/visual-ide}"
+data="${CLAUDE_PLUGIN_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/flowseam}"
 home="$data/engine-$version"
-export VISUAL_IDE_CACHE="${VISUAL_IDE_CACHE:-$data/cache}"
+export FLOWSEAM_CACHE="${FLOWSEAM_CACHE:-$data/cache}"
 
-say() { printf 'visual-ide: %s\n' "$*" >&2; }
+say() { printf 'flowseam: %s\n' "$*" >&2; }
 
 # --- Java 21+ ------------------------------------------------------------------------------------
 # The engine's start script runs $JAVA_HOME/bin/java (else `java` on PATH). A machine's default Java
 # is often older (macOS keeps several), so look for a 21+ JDK, first match wins:
-#   $VISUAL_IDE_JAVA_HOME, $JAVA_HOME, `java` on PATH, macOS's /usr/libexec/java_home -v 21+, the JDKs
+#   $FLOWSEAM_JAVA_HOME, $JAVA_HOME, `java` on PATH, macOS's /usr/libexec/java_home -v 21+, the JDKs
 #   Gradle provisions (~/.gradle/jdks), and the usual install places (Homebrew, SDKMAN, IntelliJ's
 #   ~/.jdks, /Library/Java, /usr/lib/jvm, Android Studio's and IntelliJ's bundled runtime).
 # When the one found isn't $JAVA_HOME, JAVA_HOME points at it for the engine only: the user's own
-# JAVA_HOME travels as VISUAL_IDE_PROJECT_JAVA_HOME and the engine restores it for the project's Gradle.
+# JAVA_HOME travels as FLOWSEAM_PROJECT_JAVA_HOME and the engine restores it for the project's Gradle.
 
 major_of_release() { # jdk home -> its major version, from the `release` file (no JVM start)
   local v
@@ -53,7 +53,7 @@ home_of_path_java() { # the JDK home of `java` on PATH, or nothing
 }
 
 java_candidates() {
-  [[ -n "${VISUAL_IDE_JAVA_HOME:-}" ]] && printf '%s\n' "$VISUAL_IDE_JAVA_HOME"
+  [[ -n "${FLOWSEAM_JAVA_HOME:-}" ]] && printf '%s\n' "$FLOWSEAM_JAVA_HOME"
   [[ -n "${JAVA_HOME:-}" ]] && printf '%s\n' "$JAVA_HOME"
   home_of_path_java
   if [[ -x /usr/libexec/java_home ]]; then /usr/libexec/java_home -v 21+ 2>/dev/null || true; fi
@@ -87,15 +87,15 @@ no_java() {
   elif command -v java >/dev/null 2>&1; then
     major="$(java_major "$(home_of_path_java)")"; current="java on PATH is Java ${major:-?}"
   fi
-  say "error: the Visual IDE engine needs Java 21 or newer, and none was found ($current)."
-  say "Install a JDK 21+ (e.g. \`brew install openjdk@21\`, or any Temurin 21), or point VISUAL_IDE_JAVA_HOME (or JAVA_HOME) at one, then restart Claude Code."
+  say "error: the Flowseam engine needs Java 21 or newer, and none was found ($current)."
+  say "Install a JDK 21+ (e.g. \`brew install openjdk@21\`, or any Temurin 21), or point FLOWSEAM_JAVA_HOME (or JAVA_HOME) at one, then restart Claude Code."
 }
 
 use_java() {
   local jdk
   if ! jdk="$(find_java)"; then no_java; return 1; fi
   if [[ "$jdk" != "${JAVA_HOME:-}" ]]; then
-    export VISUAL_IDE_PROJECT_JAVA_HOME="${JAVA_HOME:-}"
+    export FLOWSEAM_PROJECT_JAVA_HOME="${JAVA_HOME:-}"
     export JAVA_HOME="$jdk"
   fi
 }
@@ -107,27 +107,27 @@ fetch() { # url file
 }
 
 install_engine() {
-  [[ -x "$home/bin/visual-ide-engine" ]] && return 0
+  [[ -x "$home/bin/flowseam-engine" ]] && return 0
   mkdir -p "$data"
   local lock="$data/.install-$version.lock" waited=0
   # The MCP server, the hook and the session-start prefetch can all get here at once.
   until mkdir "$lock" 2>/dev/null; do
     sleep 1; waited=$((waited + 1))
-    [[ -x "$home/bin/visual-ide-engine" ]] && return 0
+    [[ -x "$home/bin/flowseam-engine" ]] && return 0
     if (( waited > 300 )); then rmdir "$lock" 2>/dev/null || true; fi
   done
   trap 'rm -rf "$lock"' RETURN
-  [[ -x "$home/bin/visual-ide-engine" ]] && return 0
+  [[ -x "$home/bin/flowseam-engine" ]] && return 0
 
-  local name="visual-ide-engine-$version"
-  local base="${VISUAL_IDE_ENGINE_URL:-https://github.com/$repo/releases/download/engine-v$version}"
+  local name="flowseam-engine-$version"
+  local base="${FLOWSEAM_ENGINE_URL:-https://github.com/$repo/releases/download/engine-v$version}"
   local url="$base/$name.tar.gz"
   local tmp; tmp="$(mktemp -d "$data/.download.XXXXXX")"
   say "downloading the engine $version (~90 MB, once) from $url"
   if ! fetch "$url" "$tmp/$name.tar.gz"; then
     rm -rf "$tmp"
     say "could not download $url"
-    say "build it instead: cd engine-standalone && ./gradlew installDist, then set VISUAL_IDE_ENGINE_HOME to engine-standalone/build/install/visual-ide-engine"
+    say "build it instead: cd engine-standalone && ./gradlew installDist, then set FLOWSEAM_ENGINE_HOME to engine-standalone/build/install/flowseam-engine"
     return 1
   fi
   if fetch "$url.sha256" "$tmp/$name.tar.gz.sha256" 2>/dev/null; then
@@ -154,12 +154,12 @@ if [[ "${1:-}" == "install" ]]; then
 fi
 
 use_java || exit 4
-if [[ -n "${VISUAL_IDE_ENGINE_HOME:-}" ]]; then
-  exec "$VISUAL_IDE_ENGINE_HOME/bin/visual-ide-engine" "$@"
+if [[ -n "${FLOWSEAM_ENGINE_HOME:-}" ]]; then
+  exec "$FLOWSEAM_ENGINE_HOME/bin/flowseam-engine" "$@"
 fi
-checkout="$here/../../engine-standalone/build/install/visual-ide-engine"
-if [[ -x "$checkout/bin/visual-ide-engine" ]]; then
-  exec "$checkout/bin/visual-ide-engine" "$@"
+checkout="$here/../../engine-standalone/build/install/flowseam-engine"
+if [[ -x "$checkout/bin/flowseam-engine" ]]; then
+  exec "$checkout/bin/flowseam-engine" "$@"
 fi
 install_engine
-exec "$home/bin/visual-ide-engine" "$@"
+exec "$home/bin/flowseam-engine" "$@"

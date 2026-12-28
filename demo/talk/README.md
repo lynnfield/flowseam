@@ -1,6 +1,6 @@
 # The talk's demo
 
-A guess-the-number game to show Visual IDE on, live or recorded. The talk's arc: Claude writes a
+A guess-the-number game to show Flowseam on, live or recorded. The talk's arc: Claude writes a
 feature, the hook keeps it readable as a flow, a harmless-looking commit turns out to drop a call to
 the outside world, and a recorded run proves the fix.
 
@@ -9,7 +9,7 @@ demo/talk/prepare                 # writes ~/guess-game-talk: live/, cleanup/, h
 ```
 
 The copies live outside this repo on purpose: a Claude session started inside it would read
-`CLAUDE.md`, which is about building Visual IDE, not about using it.
+`CLAUDE.md`, which is about building Flowseam, not about using it.
 
 | Copy | Branch | What it is |
 |---|---|---|
@@ -47,7 +47,7 @@ In `cleanup/`:
 After the third question in `live/`, click the `+` on `afterMiss`: the call unfolds and shows the new
 T-function, the hint, inside it.
 
-Each view is also an HTML file under `build/visual-ide/`: `flow.html` (the flow), `diff.html` (the
+Each view is also an HTML file under `build/flowseam/`: `flow.html` (the flow), `diff.html` (the
 changes marked) and `run.html` (the recorded run). In a terminal, open that in a browser.
 
 ## The README's GIF

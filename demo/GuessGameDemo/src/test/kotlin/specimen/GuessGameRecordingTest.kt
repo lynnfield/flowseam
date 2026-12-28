@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 /**
  * Records the scripted player's win (50, 25, 42) through the generated `GuessGameRecording` and
  * checks it against `journals/win.journal.json`, the journal the engine's `trace_run` tests read.
- * After an intended change, copy `build/visual-ide/journals/win.journal.json` over it.
+ * After an intended change, copy `build/flowseam/journals/win.journal.json` over it.
  */
 class GuessGameRecordingTest {
 
@@ -40,7 +40,7 @@ class GuessGameRecordingTest {
         player.cancel()
 
         // Also written under build/, so CI (and a person) can diff it or copy it over after an intended change.
-        journal.writeTo(File("build/visual-ide/journals/win.journal.json"))
+        journal.writeTo(File("build/flowseam/journals/win.journal.json"))
         assertEquals(File("journals/win.journal.json").readText(), journal.toJson())
     }
 }

@@ -12,7 +12,7 @@ Built as stacked steps:
 2. **Recorder**: the `record` tool writes a generated `RunJournal.kt` and `<Name>Recording.kt` into
    the project's tests, which write journals; no runtime library.
 3. **Run view**: `trace_run` is an MCP App too: the flow with the run on it (how often each step
-   ran, what never ran, the divergence), and `build/visual-ide/run.html`.
+   ran, what never ran, the divergence), and `build/flowseam/run.html`.
 4. **Replay**: `replay` writes a test that plays a journal back through the real code and fails
    at the first call that differs; the `replay` skill; the planted-bug demo. Engine 0.2.0.
 
@@ -89,7 +89,7 @@ the MCP tool **`record`** (`class`, optional `test_dir`) writes two generated fi
 project's tests, in the class's package (`src/main/…` → `src/test/…`, or the
 JVM test folder in a [Multiplatform module](multiplatform.md#where-generated-tests-go)):
 
-- **`RunJournal.kt`**, the same for every class (`engine/src/main/resources/visual-ide/RunJournal.kt.txt`):
+- **`RunJournal.kt`**, the same for every class (`engine/src/main/resources/flowseam/RunJournal.kt.txt`):
   `port(name, action)` wraps a port so each call is logged when it starts (input) and filled in
   when it returns (output) or throws (error); a cancelled call stays without output, which is how
   a run cut while waiting at a T-function reads as **Stopped**. `run(action)` logs the invocation.
@@ -107,7 +107,7 @@ JVM test folder in a [Multiplatform module](multiplatform.md#where-generated-tes
 val journal = RunJournal("specimen.GuessGame")
 val game = GuessGameRecording(journal = journal, uiStateFlow = ui, compare = …)
 try { withTimeout(5_000) { game(42) } }
-finally { journal.writeTo(File("build/visual-ide/journals/win.journal.json")) }
+finally { journal.writeTo(File("build/flowseam/journals/win.journal.json")) }
 ```
 
 `demo/GuessGameDemo` holds both generated files (an engine test and `McpServerTest` check they are
@@ -135,8 +135,8 @@ committed journal is always a real recording, and `McpServerTest` traces that sa
 ## The run view (step 3)
 
 `trace_run` returns the project's graph with the traced definition first and a `run` object on it
-(`docs/graph-json.md`), as `structuredContent` for the MCP App (`ui://visual-ide/flow`, the same
-viewer as `show_flow` and `flow_diff`) and as `<project>/build/visual-ide/run.html` for hosts
+(`docs/graph-json.md`), as `structuredContent` for the MCP App (`ui://flowseam/flow`, the same
+viewer as `show_flow` and `flow_diff`) and as `<project>/build/flowseam/run.html` for hosts
 without MCP Apps. The viewer (`docs/viewer.md`) puts `×n` on each step that ran, fades what never
 ran (GuessGame's arms show which answers the player got), outlines the diverging step in red or
 the step it stopped at in dashed blue, and lists the calls in the side panel, each linked to its

@@ -24,7 +24,7 @@ class GuessGameTest {
         try {
             withTimeout(5_000) { game(42) }
         } finally {
-            journal.writeTo(File("build/visual-ide/journals/win.journal.json"))
+            journal.writeTo(File("build/flowseam/journals/win.journal.json"))
         }
         player.cancel()
     }

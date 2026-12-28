@@ -3,7 +3,7 @@
 What the engine hands to anything that draws a flow outside an IDE: the standalone viewer
 (`viewer/`, `docs/viewer.md`), M4's `show_flow` MCP App, later a WebXR scene. Produced by
 `FlowGraph`/`GraphJson` in `engine/` (`com.genovich.visualide.graph`) and printed by
-`visual-ide-engine --graph <gradle project dir>`. `viewer/examples/guess-game.graph.json` is the real
+`flowseam-engine --graph <gradle project dir>`. `viewer/examples/guess-game.graph.json` is the real
 output for `demo/GuessGameDemo`.
 
 ## Shape

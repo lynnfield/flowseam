@@ -31,7 +31,7 @@ def libraryFilesOf = { Project p, configuration ->
 }
 
 allprojects { p ->
-    p.tasks.register("visualIdeClasspath") {
+    p.tasks.register("flowseamClasspath") {
         def jvm = jvmCompilationOf(p)
         def multiplatform = isMultiplatform(p)
         // Included builds' jars and generated sources have to be built before they can be read.
