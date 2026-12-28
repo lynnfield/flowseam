@@ -174,6 +174,9 @@ To review a branch or a pull request as a flow, run `/flowseam:review-flow`.
 - **You installed it as Visual IDE.** Remove the old one, then install again as above:
   `claude plugin marketplace remove visual-ide`.
 
+- **The desktop app doesn't draw the flow in the conversation.** Check that Flowseam isn't installed
+  twice, on your computer and in your claude.ai account. If it is, turn the account's copy off, quit
+  the app completely and start a new session. Until then, ask Claude for a link to the HTML file.
 - **You work in a claude.ai project.** It needs a little setup:
   [In a claude.ai project](docs/claude-plugin.md#in-a-claudeai-project).
 

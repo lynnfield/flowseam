@@ -567,6 +567,24 @@ class McpServer(
     private fun drawable(graph: () -> String): JsonObject? =
         if (hostDrawsApps) json.parseToJsonElement(graph()).jsonObject else null
 
+    /**
+     * How the user gets to see a view written to [file]. In a cloud session the file is on a machine
+     * they have no access to, so the link alone would lead nowhere. Without being told, Claude can't know
+     * that the host drew the view, and sketches the flow a second time itself (as text or Mermaid). A host
+     * can also say it draws MCP Apps and leave a view out (docs/viewer.md), so the link is always there.
+     */
+    private fun openIt(file: File): String {
+        val link = "file://${file.path} (open it in a browser). If you run in the cloud, the user can't open " +
+            "that file: publish it unchanged as a private artifact, or attach it to your reply."
+        val dontRedraw = "don't draw the flow again yourself (no text sketch, Mermaid or SVG)"
+        return if (hostDrawsApps) {
+            "$link This app also shows the user the same drawing in the conversation, above your reply, so " +
+                "$dontRedraw: add in words only what the drawing doesn't say, and link the file in case it didn't show up."
+        } else {
+            "$link That file is the drawing: link it, and $dontRedraw."
+        }
+    }
+
     private fun toolResult(text: String, isError: Boolean, structured: JsonObject? = null) = buildJsonObject {
         putJsonArray("content") { add(buildJsonObject { put("type", "text"); put("text", text) }) }
         structured?.let { put("structuredContent", it) }
@@ -608,18 +626,6 @@ class McpServer(
             `replay` turns it into a regression test (the replay skill).
             The shape rules are in the functions-based skill.
         """.trimIndent()
-
-        /**
-         * How the user gets to see a view written to [file]. In a cloud session the file is on a machine
-         * they have no access to, so the link alone would lead nowhere. A host can say it draws MCP Apps and
-         * still leave a view out (docs/viewer.md), and the engine can't tell: so the link is always there, and
-         * Claude is told not to replace the view with a sketch of its own.
-         */
-        private fun openIt(file: File) =
-            "file://${file.path} (open it in a browser). If you run in the cloud, the user can't open that " +
-                "file: publish it unchanged as a private artifact, or attach it to your reply. That view is the " +
-                "drawing: don't draw the flow again yourself as text, Mermaid or SVG. In your reply, link the " +
-                "file for a user who doesn't see the view in the conversation."
 
         private fun props(vararg properties: Pair<String, JsonObject>) = JsonObject(properties.toMap())
 
