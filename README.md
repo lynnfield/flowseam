@@ -168,9 +168,7 @@ To review a branch or a pull request as a flow, run `/flowseam:review-flow`.
 - **The `flowseam` server fails to connect, or the check can't run.** Usually no Java 21 was found.
   Install one (`brew install openjdk@21`, or any other JDK 21+), or set `FLOWSEAM_JAVA_HOME` to one
   you have, then restart Claude Code.
-- **Claude has no Flowseam tools in the very first session.** The engine is still downloading, and
-  Claude Code waits only 30 seconds for it. Give it a minute, then run `/mcp` and reconnect
-  `flowseam`, or start a new session.
+- **The first tool call after an install or an update is slow.** It waits for the engine's download.
 - **The first check is slow.** It asks Gradle for your project's classpath. That is cached until a
   build file changes.
 - **You want a newer version.** Run `claude plugin update flowseam@flowseam` in your shell.

@@ -4,7 +4,8 @@ name: Engine release
 # (claude-plugin/scripts/engine) as the GitHub release `engine-v<version>`.
 #
 # Normally nothing to do by hand: bump the version in engine-standalone/build.gradle.kts,
-# claude-plugin/scripts/engine-version and claude-plugin/.claude-plugin/plugin.json, merge to main,
+# claude-plugin/scripts/engine-version and claude-plugin/.claude-plugin/plugin.json, run
+# claude-plugin/scripts/update-mcp-hello, merge to main,
 # and this workflow tests, packages, tags and releases it. A version that is already released is
 # left alone. Pushing an `engine-v*` tag yourself still works, and so does a manual run (with a tag
 # to rebuild that tag's assets, or without one to release main's version).

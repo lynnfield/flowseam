@@ -8,10 +8,6 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if ! problem="$("$here/engine" java 2>&1 >/dev/null)"; then
   printf 'The flowseam plugin cannot run its engine on this machine, so its edit check and MCP tools (palette, check, parse, generate, show_flow) will fail until this is fixed. Tell the user:\n%s\n' "$problem"
 fi
-# On the very first use there is no engine yet, and Claude Code gives a server 30 s to start.
-if ! "$here/engine" ready 2>/dev/null; then
-  printf 'The flowseam plugin is downloading its engine (about 90 MB, once). On a slow connection its MCP server times out in this session. If its tools are missing when you need one, do not draw or check the flow yourself instead: tell the user that the engine is still downloading and to run `/mcp` to reconnect flowseam in a minute or two, or to start a new session.\n'
-fi
 # A Gradle build that includes a git submodule can't be read before the submodule is checked out, which a
 # fresh clone (every cloud session) doesn't do. Look in the working directory and the checkouts in it.
 for repo in "$PWD" "$PWD"/*/; do
