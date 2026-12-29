@@ -63,6 +63,10 @@ jobs:
           test "$status" -eq 2
           grep -q 'write the pair as a dot call, `state.to(step1)`' /tmp/hook.err
 
+      # First use, an update and a stopped server, around a slow engine download.
+      - name: Test the engine launcher
+        run: .github/scripts/test-engine-launcher
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

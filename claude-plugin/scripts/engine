@@ -6,7 +6,7 @@
 #   1. $FLOWSEAM_ENGINE_HOME  (an unpacked distribution, e.g. engine-standalone/build/install/flowseam-engine)
 #   2. the repo checkout this plugin sits in, when it has been built (`./gradlew installDist` in engine-standalone)
 #   3. $CLAUDE_PLUGIN_DATA/engine-<version>, downloaded from the GitHub release `engine-v<version>`
-# `engine install` only makes sure (3) is there. $FLOWSEAM_ENGINE_URL replaces the release's base URL
+# `engine install` only makes sure (3) is there; `engine ready` tells whether a server can start at once. $FLOWSEAM_ENGINE_URL replaces the release's base URL
 # (a mirror; the release must hold flowseam-engine-<version>.tar.gz and, optionally, its .sha256).
 set -euo pipefail
 
@@ -106,18 +106,37 @@ fetch() { # url file
   else say "needs curl or wget to download the engine"; return 1; fi
 }
 
-install_engine() {
-  [[ -x "$home/bin/flowseam-engine" ]] && return 0
-  mkdir -p "$data"
-  local lock="$data/.install-$version.lock" waited=0
-  # The MCP server, the hook and the session-start prefetch can all get here at once.
+installed() { [[ -x "$home/bin/flowseam-engine" ]]; }
+
+# One install at a time: the MCP server, the hook and the session-start prefetch can all get here at
+# once. The lock holds its owner's process id, so a lock whose owner was killed is cleared at once.
+take_lock() { # lock dir -> 0 when taken, 1 when the engine got installed meanwhile
+  local lock="$1" waited=0 owner
   until mkdir "$lock" 2>/dev/null; do
+    installed && return 1
+    owner="$(cat "$lock/pid" 2>/dev/null || true)"
+    # No owner written after 5 s: it died in between, or the lock is from an older plugin version.
+    if { [[ -n "$owner" ]] && ! kill -0 "$owner" 2>/dev/null; } || { [[ -z "$owner" ]] && (( waited >= 5 )); }; then
+      # Clear it only if it's still that owner's: another waiter may have replaced it already.
+      if [[ "$(cat "$lock/pid" 2>/dev/null || true)" == "$owner" ]]; then rm -rf "$lock"; fi
+      waited=0
+      continue
+    fi
     sleep 1; waited=$((waited + 1))
-    [[ -x "$home/bin/flowseam-engine" ]] && return 0
-    if (( waited > 300 )); then rmdir "$lock" 2>/dev/null || true; fi
   done
-  trap 'rm -rf "$lock"' RETURN
-  [[ -x "$home/bin/flowseam-engine" ]] && return 0
+  echo "$$" > "$lock/pid"
+}
+
+install_engine() {
+  installed && return 0
+  mkdir -p "$data"
+  local lock="$data/.install-$version.lock"
+  take_lock "$lock" || return 0
+  # shellcheck disable=SC2064
+  trap "rm -rf '$lock'" EXIT
+  installed && return 0
+  # What killed downloads left behind.
+  find "$data" -maxdepth 1 -name '.download.*' -mmin +60 -exec rm -rf {} + 2>/dev/null || true
 
   local name="flowseam-engine-$version"
   local base="${FLOWSEAM_ENGINE_URL:-https://github.com/$repo/releases/download/engine-v$version}"
@@ -138,10 +157,41 @@ install_engine() {
     if [[ "$expected" != "$actual" ]]; then rm -rf "$tmp"; say "checksum mismatch for $url"; return 1; fi
   fi
   tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
-  rm -rf "$home"
-  mv "$tmp/$name" "$home"
+  # Never replace an engine that is there: a session may be running it.
+  if ! installed; then
+    rm -rf "$home"
+    mv "$tmp/$name" "$home"
+  fi
   rm -rf "$tmp"
   say "engine installed in $home"
+}
+
+# Claude Code stops an MCP server that isn't up in 30 s, and a slow download takes longer. So the
+# install runs in a process group of its own, which outlives this one; $install_pid is its id.
+start_install() {
+  mkdir -p "$data"
+  log="$(mktemp "${TMPDIR:-/tmp}/flowseam-install.XXXXXX")"
+  set -m
+  ( trap '' HUP; exec "$here/engine" install ) </dev/null >/dev/null 2>"$log" &
+  install_pid=$!
+  set +m
+}
+
+wait_for_install() {
+  local status=0
+  say "waiting for the engine $version (~90 MB, downloaded once)"
+  wait "$install_pid" || status=$?
+  grep '^flowseam:' "$log" >&2 || true
+  rm -f "$log"
+  return "$status"
+}
+
+previous_engine() { # the newest other version installed, or nothing
+  local d
+  while IFS= read -r d; do
+    [[ -x "$d/bin/flowseam-engine" ]] && { printf '%s\n' "$d"; return 0; }
+  done < <(ls -dt "$data"/engine-* 2>/dev/null || true)
+  return 0
 }
 
 if [[ "${1:-}" == "java" ]]; then # the JDK the engine would run on, or the error
@@ -152,14 +202,30 @@ if [[ "${1:-}" == "install" ]]; then
   install_engine
   exit $?
 fi
+checkout="$here/../../engine-standalone/build/install/flowseam-engine"
+if [[ "${1:-}" == "ready" ]]; then # whether `mcp` can start without waiting for a download
+  [[ -n "${FLOWSEAM_ENGINE_HOME:-}" || -x "$checkout/bin/flowseam-engine" ]] || installed || [[ -n "$(previous_engine)" ]]
+  exit $?
+fi
 
 use_java || exit 4
 if [[ -n "${FLOWSEAM_ENGINE_HOME:-}" ]]; then
   exec "$FLOWSEAM_ENGINE_HOME/bin/flowseam-engine" "$@"
 fi
-checkout="$here/../../engine-standalone/build/install/flowseam-engine"
 if [[ -x "$checkout/bin/flowseam-engine" ]]; then
   exec "$checkout/bin/flowseam-engine" "$@"
 fi
-install_engine
+if ! installed; then
+  start_install
+  if [[ "${1:-}" == "mcp" ]]; then
+    # Just after a plugin update: serve this session with the engine from before it, and leave the new
+    # one to the next session.
+    previous="$(previous_engine)"
+    if [[ -n "$previous" ]]; then
+      say "the engine $version is downloading; this session runs $(basename "$previous")"
+      exec "$previous/bin/flowseam-engine" "$@"
+    fi
+  fi
+  wait_for_install
+fi
 exec "$home/bin/flowseam-engine" "$@"
