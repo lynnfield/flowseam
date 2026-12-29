@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# claude-plugin/scripts/engine around a slow download. The MCP server must answer a connecting client at once
+# (Claude Code gives it 30 s, then ignores it for 15 minutes) and hand over to the engine once it's there;
+# stopping it must not stop the install; and a dead installer's lock must not hold up the next one.
+# Uses a fake engine and a fake, slow curl; no network.
+set -euo pipefail
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+cp -R "$repo/claude-plugin" "$work/plugin" # no checkout beside it
+engine="$work/plugin/scripts/engine"
+version="$(tr -d '[:space:]' < "$work/plugin/scripts/engine-version")"
+unset FLOWSEAM_ENGINE_HOME
+
+# The fake engine: `mcp` answers every line with "engine got: <line>", anything else prints its arguments.
+mkdir -p "$work/release/flowseam-engine-$version/bin" "$work/bin"
+cat > "$work/release/flowseam-engine-$version/bin/flowseam-engine" <<'FAKE'
+#!/bin/sh
+if [ "$1" = mcp ]; then while IFS= read -r line; do printf 'engine got: %s\n' "$line"; done; else echo "engine $*"; fi
+FAKE
+chmod +x "$work/release/flowseam-engine-$version/bin/flowseam-engine"
+tar -czf "$work/release/flowseam-engine-$version.tar.gz" -C "$work/release" "flowseam-engine-$version"
+printf '#!/bin/sh\necho x >> "%s/downloads"\nsleep "${SLOW:-0}"\nexec "%s" "$@"\n' "$work" "$(command -v curl)" > "$work/bin/curl"
+chmod +x "$work/bin/curl"
+export PATH="$work/bin:$PATH" FLOWSEAM_ENGINE_URL="file://$work/release"
+
+fresh() { export CLAUDE_PLUGIN_DATA="$work/$1"; mkdir -p "$CLAUDE_PLUGIN_DATA"; rm -f "$work/downloads"; }
+here_by() { # seconds
+  local i; for ((i = 0; i < $1 * 5; i++)); do
+    [[ -x "$CLAUDE_PLUGIN_DATA/engine-$version/bin/flowseam-engine" ]] && return 0; sleep 0.2
+  done; return 1
+}
+fail() { echo "FAILED: $*" >&2; exit 1; }
+
+init='{"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}},"jsonrpc":"2.0","id":0}'
+list='{"method":"tools/list","jsonrpc":"2.0","id":7}'
+call='{"method":"tools/call","params":{"name":"show_flow","arguments":{"id":"x"}},"jsonrpc":"2.0","id":8}'
+after='{"method":"ping","jsonrpc":"2.0","id":9}'
+
+fresh connect
+mkfifo "$work/in"
+SLOW=2 "$engine" mcp < "$work/in" > "$work/out" 2>/dev/null & server=$!
+exec 3> "$work/in"
+printf '%s\n%s\n' "$init" '{"method":"notifications/initialized","jsonrpc":"2.0"}' "$list" >&3
+sleep 1
+[[ "$(wc -l < "$work/out")" -eq 2 ]] || fail "no answer while downloading: $(cat "$work/out")"
+grep -q '^{"jsonrpc":"2.0","id":0,"result":{"protocolVersion"' "$work/out" || fail "initialize"
+grep -q '^{"jsonrpc":"2.0","id":7,"result":{"tools":\[.*"show_flow".*ui://flowseam/flow' "$work/out" || fail "tools/list"
+if here_by 0; then fail "the download was not slow enough to test"; fi
+printf '%s\n%s\n' "$call" "$after" >&3
+exec 3>&-
+wait "$server" || fail "the server failed"
+[[ "$(tail -n +3 "$work/out")" == "engine got: $call"$'\n'"engine got: $after" ]] || fail "handing over: $(tail -n +3 "$work/out")"
+
+fresh installed
+"$engine" install 2>/dev/null
+[[ "$("$engine" mcp <<< "$init")" == "engine got: $init" ]] || fail "an installed engine should answer itself"
+[[ "$("$engine" check a "b c")" == "engine check a b c" ]] || fail "other commands"
+
+fresh stopped
+sleep 20 > "$work/in" & holder=$!
+SLOW=3 "$engine" mcp < "$work/in" >/dev/null 2>&1 & server=$!
+sleep 1; kill -TERM "$server" "$holder"; wait "$server" 2>/dev/null || true
+here_by 15 || fail "a stopped server took the install with it"
+
+fresh dead-lock
+mkdir "$CLAUDE_PLUGIN_DATA/.install-$version.lock"
+sh -c 'echo $$' > "$CLAUDE_PLUGIN_DATA/.install-$version.lock/pid"
+SECONDS=0
+[[ "$("$engine" check 2>/dev/null)" == "engine check" ]] || fail "dead lock"
+(( SECONDS < 5 )) || fail "a dead installer's lock held for $SECONDS s"
+
+fresh together
+pids=()
+for _ in 1 2 3 4; do SLOW=1 "$engine" check >/dev/null 2>&1 & pids+=($!); done
+for pid in "${pids[@]}"; do wait "$pid" || fail "one of four at once"; done
+[[ "$(wc -l < "$work/downloads")" -eq 2 ]] || fail "four at once downloaded more than once" # archive + sha256
+[[ -z "$(find "$CLAUDE_PLUGIN_DATA" -mindepth 1 -maxdepth 1 -name '.*')" ]] || fail "leftovers: $(ls -A "$CLAUDE_PLUGIN_DATA")"
+
+fresh offline
+FLOWSEAM_ENGINE_URL="file://$work/nowhere" "$engine" mcp > "$work/out" 2>/dev/null <<< "$init"$'\n'"$call"
+grep -q '^{"jsonrpc":"2.0","id":8,"error":{"code":-32000,"message":".*could not download' "$work/out" || fail "the reason is lost: $(cat "$work/out")"
+if FLOWSEAM_ENGINE_URL="file://$work/nowhere" "$engine" check >/dev/null 2>&1; then fail "no release, no error"; fi
+echo "ok"

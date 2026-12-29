@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Writes mcp-hello.jsonl: this version's engine answering `initialize`, `tools/list` and `resources/list`,
+# which `engine mcp` sends while the engine downloads. Run it after a version bump or a change to a tool's
+# description; needs a built engine (`cd engine-standalone && ./gradlew installDist`). CI checks the file.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"hello","version":"1"}}}' \
+  '{"jsonrpc":"2.0","id":0,"method":"tools/list"}' \
+  '{"jsonrpc":"2.0","id":0,"method":"resources/list"}' \
+  | "$here/engine" mcp > "${1:-$here/mcp-hello.jsonl}"

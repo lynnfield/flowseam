@@ -106,18 +106,37 @@ fetch() { # url file
   else say "needs curl or wget to download the engine"; return 1; fi
 }
 
-install_engine() {
-  [[ -x "$home/bin/flowseam-engine" ]] && return 0
-  mkdir -p "$data"
-  local lock="$data/.install-$version.lock" waited=0
-  # The MCP server, the hook and the session-start prefetch can all get here at once.
+installed() { [[ -x "$home/bin/flowseam-engine" ]]; }
+
+# One install at a time: the MCP server, the hook and the session-start prefetch can all get here at
+# once. The lock holds its owner's process id, so a lock whose owner was killed is cleared at once.
+take_lock() { # lock dir -> 0 when taken, 1 when the engine got installed meanwhile
+  local lock="$1" waited=0 owner
   until mkdir "$lock" 2>/dev/null; do
+    installed && return 1
+    owner="$(cat "$lock/pid" 2>/dev/null || true)"
+    # No owner written after 5 s: it died in between, or the lock is from an older plugin version.
+    if { [[ -n "$owner" ]] && ! kill -0 "$owner" 2>/dev/null; } || { [[ -z "$owner" ]] && (( waited >= 5 )); }; then
+      # Clear it only if it's still that owner's: another waiter may have replaced it already.
+      if [[ "$(cat "$lock/pid" 2>/dev/null || true)" == "$owner" ]]; then rm -rf "$lock"; fi
+      waited=0
+      continue
+    fi
     sleep 1; waited=$((waited + 1))
-    [[ -x "$home/bin/flowseam-engine" ]] && return 0
-    if (( waited > 300 )); then rmdir "$lock" 2>/dev/null || true; fi
   done
-  trap 'rm -rf "$lock"' RETURN
-  [[ -x "$home/bin/flowseam-engine" ]] && return 0
+  echo "$$" > "$lock/pid"
+}
+
+install_engine() {
+  installed && return 0
+  mkdir -p "$data"
+  local lock="$data/.install-$version.lock"
+  take_lock "$lock" || return 0
+  # shellcheck disable=SC2064
+  trap "rm -rf '$lock'" EXIT
+  installed && return 0
+  # What killed downloads left behind.
+  find "$data" -maxdepth 1 \( -name '.download.*' -o -name '.install-log.*' \) -mmin +60 -exec rm -rf {} + 2>/dev/null || true
 
   local name="flowseam-engine-$version"
   local base="${FLOWSEAM_ENGINE_URL:-https://github.com/$repo/releases/download/engine-v$version}"
@@ -138,10 +157,84 @@ install_engine() {
     if [[ "$expected" != "$actual" ]]; then rm -rf "$tmp"; say "checksum mismatch for $url"; return 1; fi
   fi
   tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
-  rm -rf "$home"
-  mv "$tmp/$name" "$home"
+  # Never replace an engine that is there: a session may be running it.
+  if ! installed; then
+    rm -rf "$home"
+    mv "$tmp/$name" "$home"
+  fi
   rm -rf "$tmp"
   say "engine installed in $home"
+}
+
+# Whoever needs the engine may be stopped before a slow download ends (Claude Code gives an MCP server 30 s
+# to connect), so the install runs in a process group of its own, which outlives this one.
+start_install() { # sets $install_pid and $log
+  mkdir -p "$data"
+  log="$(mktemp "$data/.install-log.XXXXXX")"
+  set -m
+  ( trap '' HUP; exec "$here/engine" install ) </dev/null >/dev/null 2>"$log" &
+  install_pid=$!
+  set +m
+}
+
+wait_for_install() { # leaves what went wrong in $problem
+  local status=0
+  wait "$install_pid" || status=$?
+  installed && status=0
+  problem="$(grep '^flowseam:' "$log" 2>/dev/null || true)"
+  [[ -z "$problem" ]] || printf '%s\n' "$problem" >&2
+  rm -f "$log"
+  return "$status"
+}
+
+# --- The MCP server while the engine downloads -----------------------------------------------------
+# Claude Code drops a server that isn't connected in 30 s, and then doesn't try it again for 15 minutes.
+# So until the engine is here, this answers what a client asks when it connects from mcp-hello.jsonl (the
+# engine's own answers, written by update-mcp-hello). The first message that needs the engine waits for the
+# download; then the engine gets the client's `initialize` again and takes over the connection.
+# Messages are one JSON object a line, and none of those answered here has a nested "id" or "method".
+
+message_method() { # the first "method"
+  grep -oE '"method"[[:space:]]*:[[:space:]]*"[^"]*"' <<< "$1" | head -n1 | sed 's/.*"\([^"]*\)"$/\1/' || true
+}
+
+message_id() { # the top-level id: the last key (the MCP SDKs write it there) or the first one
+  local id='"id"[[:space:]]*:[[:space:]]*("[^"]*"|-?[0-9]+)' found
+  found="$(grep -oE "$id[[:space:]]*}[[:space:]]*\$" <<< "$1" || true)"
+  [[ -n "$found" ]] || found="$(grep -oE "$id" <<< "$1" | head -n1 || true)"
+  grep -oE '("[^"]*"|-?[0-9]+)[[:space:]]*}?[[:space:]]*$' <<< "$found" | sed 's/[[:space:]]*}*[[:space:]]*$//' || true
+}
+
+hello() { # line number in mcp-hello.jsonl, id
+  local answer; answer="$(sed -n "$1p" "$here/mcp-hello.jsonl")"
+  printf '{"jsonrpc":"2.0","id":%s%s\n' "$2" "${answer#*:0}" # after its own `"id":0`
+}
+
+mcp_while_installing() {
+  local line id initialize="" text
+  start_install
+  say "the engine $version is downloading (~90 MB, once)"
+  while IFS= read -r line; do
+    id="$(message_id "$line")"
+    case "$(message_method "$line")" in
+      initialize) initialize="$line"; hello 1 "$id"; continue ;;
+      tools/list) hello 2 "$id"; continue ;;
+      resources/list) hello 3 "$id"; continue ;;
+      resources/templates/list) printf '{"jsonrpc":"2.0","id":%s,"result":{"resourceTemplates":[]}}\n' "$id"; continue ;;
+      ping) printf '{"jsonrpc":"2.0","id":%s,"result":{}}\n' "$id"; continue ;;
+      notifications/*) continue ;;
+    esac
+    [[ -n "$id" ]] || continue
+    if wait_for_install; then
+      { printf '%s\n%s\n' "$initialize" "$line"; exec cat; } \
+        | "$home/bin/flowseam-engine" mcp \
+        | { IFS= read -r _; exec cat; } # the client has had its answer to `initialize`
+      return
+    fi
+    text="$(printf '%s' "The engine could not be installed. $problem" | tr '\n\t' '  ' | tr -d '\000-\037' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32000,"message":"%s"}}\n' "$id" "$text"
+    start_install # for the next call
+  done
 }
 
 if [[ "${1:-}" == "java" ]]; then # the JDK the engine would run on, or the error
@@ -152,7 +245,6 @@ if [[ "${1:-}" == "install" ]]; then
   install_engine
   exit $?
 fi
-
 use_java || exit 4
 if [[ -n "${FLOWSEAM_ENGINE_HOME:-}" ]]; then
   exec "$FLOWSEAM_ENGINE_HOME/bin/flowseam-engine" "$@"
@@ -161,5 +253,13 @@ checkout="$here/../../engine-standalone/build/install/flowseam-engine"
 if [[ -x "$checkout/bin/flowseam-engine" ]]; then
   exec "$checkout/bin/flowseam-engine" "$@"
 fi
-install_engine
+if ! installed; then
+  if [[ "${1:-}" == "mcp" ]]; then
+    mcp_while_installing
+    exit 0
+  fi
+  start_install
+  say "waiting for the engine $version (~90 MB, downloaded once)"
+  wait_for_install || exit 1
+fi
 exec "$home/bin/flowseam-engine" "$@"

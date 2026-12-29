@@ -63,6 +63,13 @@ jobs:
           test "$status" -eq 2
           grep -q 'write the pair as a dot call, `state.to(step1)`' /tmp/hook.err
 
+      # The server connects at once while the engine downloads, with the engine's own answers.
+      - name: Test the engine launcher
+        run: |
+          .github/scripts/test-engine-launcher
+          claude-plugin/scripts/update-mcp-hello /tmp/mcp-hello.jsonl
+          diff claude-plugin/scripts/mcp-hello.jsonl /tmp/mcp-hello.jsonl
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
