@@ -28,7 +28,7 @@ import kotlin.uuid.ExperimentalUuidApi
  * The plugin's GuessGame round-trip checks, run headless: the demo project's generated GuessGame
  * through the standalone Analysis API adapter, with no IDE. Parses into the same tree the plugin
  * tests expect (`StateLoopTest`), regenerates the file byte for byte, recovers both T-function
- * ports from `GuessGameAssembly.kt`, and infers the palette from the real 0.2.0 jars.
+ * ports from `GuessGameAssembly.kt`, and infers the palette from the real 0.3.0 jars.
  */
 @OptIn(ExperimentalUuidApi::class)
 class GuessGameHeadlessTest {
@@ -45,7 +45,6 @@ class GuessGameHeadlessTest {
             project = StandaloneProject.open(
                 sourceRoots = listOf(
                     demoSources,
-                    File(repoRoot, "annotations/src/main/kotlin"),
                     // GuessGame as people and agents write it: imports, no backticks, no annotations.
                     File(repoRoot, "plugin/src/test/testData/specimen/GuessGameWithImports.kt"),
                 ).map(File::toPath),

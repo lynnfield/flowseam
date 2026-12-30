@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 /**
  * The first milestone's acceptance check: the GuessGame the plugin generated (GuessGame.kt,
- * GuessGameAssembly.kt, GuessGameUiStateFlow.kt, untouched) runs on the real components 0.2.0
+ * GuessGameAssembly.kt, GuessGameUiStateFlow.kt, untouched) runs on the real components 0.3.0
  * library and ends when the player guesses right.
  *
  * The "UI" is a scripted player that watches the generated `screen` projection, answers each

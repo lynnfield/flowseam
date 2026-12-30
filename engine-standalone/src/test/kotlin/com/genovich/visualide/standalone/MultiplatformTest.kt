@@ -74,7 +74,7 @@ class MultiplatformTest {
                         commonMain {
                             kotlin.srcDir(generate)
                             dependencies {
-                                implementation("com.genovich.components:action:0.2.0")
+                                implementation("com.genovich.components:action:0.3.0")
                                 implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
                             }
                         }

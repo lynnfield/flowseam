@@ -16,7 +16,7 @@ application {
 }
 
 dependencies {
-    val components = "0.2.0"
+    val components = "0.3.0"
     implementation("com.genovich.components:action:$components")
     implementation("com.genovich.components:uistate:$components")
     implementation("com.genovich.components:combine:$components")

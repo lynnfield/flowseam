@@ -13,7 +13,7 @@ import org.assertj.core.api.Assertions.assertThat
 /**
  * The pluggable palette's first proof (plan, "Now" step 3): the plugin hardcodes no control-flow
  * library function, yet discovers `whileActive` purely from the signature in the real
- * `com.genovich.components:while-active-jvm:0.2.0` jar attached to the project.
+ * `com.genovich.components:while-active-jvm:0.3.0` jar attached to the project.
  */
 class ScopeKindDiscoveryTest : BasePlatformTestCase() {
 

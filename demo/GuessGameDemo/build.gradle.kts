@@ -10,16 +10,12 @@ kotlin {
     jvmToolchain(21)
 }
 
-// @Node/@Diagram aren't published yet: compile them from the repo's annotations module.
-sourceSets.main {
-    kotlin.srcDir("../../annotations/src/main/kotlin")
-}
-
 // The real, published library the generated code targets.
-val componentsVersion = "0.2.0"
+val componentsVersion = "0.3.0"
 
 dependencies {
     implementation("com.genovich.components:action:$componentsVersion")
+    implementation("com.genovich.components:annotations:$componentsVersion")
     implementation("com.genovich.components:uistate:$componentsVersion")
     implementation("com.genovich.components:combine:$componentsVersion")
     implementation("com.genovich.components:update-loop:$componentsVersion")

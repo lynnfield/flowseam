@@ -246,7 +246,6 @@ class CheckerTest {
             project = StandaloneProject.open(
                 sourceRoots = listOf(
                     File(repoRoot, "demo/GuessGameDemo/src/main/kotlin"),
-                    File(repoRoot, "annotations/src/main/kotlin"),
                     specimens,
                 ).map(File::toPath),
                 classpath = GuessGameHeadlessTest.componentsLibrary(),
@@ -342,8 +341,7 @@ class CheckerTest {
         File(sources, "RunJournal.kt").writeText("package specimen.form\n\n" + com.genovich.visualide.run.Recording.journalSource())
         File(sources, "EditFormRecording.kt")
             .writeText("package specimen.form\n\n" + com.genovich.visualide.run.Recording.generate(definition, "specimen.form", constructor = true))
-        val annotations = File(GuessGameHeadlessTest.repoRoot, "annotations/src/main/kotlin").toPath()
-        StandaloneProject.open(listOf(sources.toPath(), annotations), GuessGameHeadlessTest.componentsLibrary(), jvmTarget = "21").use { generated ->
+        StandaloneProject.open(listOf(sources.toPath()), GuessGameHeadlessTest.componentsLibrary(), jvmTarget = "21").use { generated ->
             generated.files.forEach { assertThat(generated.compilerErrors(it)).describedAs(it.text).isEmpty() }
             val again = generated.definitions().single { it.definition.name == "EditForm" }
             assertThat(again.bodyError).isNull()

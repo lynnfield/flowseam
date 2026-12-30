@@ -29,7 +29,7 @@ class McpServerTest {
     private fun serve(projectDir: File, vararg requests: String): List<JsonObject> {
         val output = ByteArrayOutputStream()
         val input = requests.joinToString("\n", postfix = "\n").reader().buffered()
-        fun sourceRoots(root: File) = listOf(File(root, "src/main/kotlin"), File(repoRoot, "annotations/src/main/kotlin")).map(File::toPath)
+        fun sourceRoots(root: File) = listOf(File(root, "src/main/kotlin").toPath())
         McpServer(
             input,
             PrintStream(output, true, Charsets.UTF_8),
@@ -80,7 +80,7 @@ class McpServerTest {
         assertThat(responses[0]["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content).isEqualTo("2025-06-18")
         assertThat(responses[1]["result"]!!.jsonObject["tools"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content })
             .containsExactly("check", "parse", "palette", "generate", "graph", "show_flow", "flow_diff", "record", "trace_run", "replay")
-        assertThat(responses[2].text()).startsWith("OK: 1 Action class in 4 functions-based files")
+        assertThat(responses[2].text()).startsWith("OK: 1 Action class in 3 functions-based files")
         assertThat(responses[2]["result"]!!.jsonObject["structuredContent"]!!.jsonObject["ok"]!!.jsonPrimitive.boolean).isTrue()
         assertThat(responses[3].text())
             .contains("class GuessGame (src/main/kotlin/specimen/GuessGame.kt:5)")
@@ -288,7 +288,7 @@ class McpServerTest {
         )
 
         assertThat(recorded.isError()).describedAs(recorded.text()).isFalse()
-        val roots = listOf(File(project, "src/main/kotlin").toPath(), File(GuessGameHeadlessTest.repoRoot, "annotations/src/main/kotlin").toPath()) +
+        val roots = listOf(File(project, "src/main/kotlin").toPath()) +
             listOf("BasedRecording.kt", "RunJournal.kt").map { File(project, "src/test/kotlin/specimen/$it").toPath() }
         StandaloneProject.open(roots, GuessGameHeadlessTest.componentsLibrary(), "21").use { opened ->
             val files = opened.files.filter { it.name in setOf("Based.kt", "BasedRecording.kt", "RunJournal.kt") }

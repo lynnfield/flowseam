@@ -1,5 +1,5 @@
 [versions]
-genovichComponents = "0.2.0"
+genovichComponents = "0.3.0"
 agp = "8.13.1"
 android-compileSdk = "36"
 android-minSdk = "24"
@@ -25,6 +25,7 @@ intelliJPlatform = "2.10.4"
 genovich-components-whileActive = { module = "com.genovich.components:while-active-jvm", version.ref = "genovichComponents" }
 genovich-components-updateLoop = { module = "com.genovich.components:update-loop-jvm", version.ref = "genovichComponents" }
 genovich-components-action = { module = "com.genovich.components:action-jvm", version.ref = "genovichComponents" }
+genovich-components-annotations = { module = "com.genovich.components:annotations-jvm", version.ref = "genovichComponents" }
 genovich-components-uistate = { module = "com.genovich.components:uistate-jvm", version.ref = "genovichComponents" }
 genovich-components-combine = { module = "com.genovich.components:combine-jvm", version.ref = "genovichComponents" }
 genovich-components-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm", version = "1.9.0" }
