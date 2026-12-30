@@ -32,7 +32,7 @@ val componentsLibrary: Configuration by configurations.creating {
     isTransitive = false
 }
 
-val componentsVersion = "0.2.0"
+val componentsVersion = "0.3.0"
 
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-analysis-api:2.5.0")
@@ -47,6 +47,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     componentsLibrary("com.genovich.components:action-jvm:$componentsVersion")
+    // @Node/@Diagram, on every generated class.
+    componentsLibrary("com.genovich.components:annotations-jvm:$componentsVersion")
     componentsLibrary("com.genovich.components:uistate-jvm:$componentsVersion")
     componentsLibrary("com.genovich.components:combine-jvm:$componentsVersion")
     componentsLibrary("com.genovich.components:update-loop-jvm:$componentsVersion")
@@ -86,9 +88,8 @@ tasks.distTar {
 tasks.test {
     val componentsJars: FileCollection = componentsLibrary
     inputs.files(componentsJars).withPropertyName("componentsLibrary")
-    // The GuessGame sources the tests parse: the demo project, @Node/@Diagram, the imports variant.
+    // The GuessGame sources the tests parse: the demo project, the imports variant.
     inputs.dir("../demo/GuessGameDemo/src/main/kotlin").withPropertyName("demoSources")
-    inputs.dir("../annotations/src/main/kotlin").withPropertyName("annotationSources")
     inputs.dir("../plugin/src/test/testData").withPropertyName("pluginTestData")
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf("-Dvisualide.componentsLibrary=${componentsJars.asPath}")

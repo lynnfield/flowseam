@@ -4,7 +4,7 @@ A tiny, self-contained Kotlin project the engine's tests and CI run on. It's del
 the main `VisualIDE` Gradle build (its own `settings.gradle.kts` / wrapper).
 
 It contains the GuessGame specimen with an exitable loop (`docs/example-palette.md`): a
-T-function-driven guess-the-number game on the real `com.genovich.components` 0.2.0 library:
+T-function-driven guess-the-number game on the real `com.genovich.components` 0.3.0 library:
 `updateLoopUntil(secret) { state -> askGuess → Tuple(state, guess) → compare → Branch }`, where
 `TooLow`/`TooHigh` show the result and loop again (`OneOf.First`), and `Correct` shows it and exits
 (`OneOf.Second`).
@@ -31,8 +31,7 @@ demo/GuessGameDemo/
     └── win.journal.json                        # that win as a visual-ide.journal (docs/record-replay.md)
 ```
 
-Everything except `@Node`/`@Diagram` comes from Maven Central (`build.gradle.kts`); those two are
-compiled from the repo's `annotations/` module until they are published. The three
+Everything it needs, `@Node`/`@Diagram` included, comes from Maven Central (`build.gradle.kts`). The three
 `GuessGame*.kt` files are the plugin's raw output, unedited; `./gradlew test` here plays them to a
 win (CI runs it too).
 

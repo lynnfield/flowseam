@@ -18,11 +18,10 @@ class GradleClasspathTest {
 
         assertThat(gradle.classpath.map { it.fileName.toString() })
             .anyMatch { it.startsWith("update-loop-jvm") }
+            .anyMatch { it.startsWith("annotations-jvm") }
             .anyMatch { it.startsWith("kotlin-stdlib-") }
         assertThat(gradle.sourceRoots.map { it.toFile().canonicalFile })
             .contains(File(demo, "src/main/kotlin").canonicalFile)
-            .describedAs("the demo compiles @Node/@Diagram from source")
-            .contains(File(GuessGameHeadlessTest.repoRoot, "annotations/src/main/kotlin").canonicalFile)
     }
 
     @Test

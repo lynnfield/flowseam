@@ -31,7 +31,7 @@ import org.junit.Test
 /**
  * The two library shapes JetNews needed (M6): `parallel(input, { … }, { … })`, a race, and
  * `updateLoop(initial) { state -> … }`, a loop that never returns. Signatures mirror the real
- * components 0.2.0 declarations; the adapters' tests cover discovery from the jars.
+ * components 0.3.0 declarations; the adapters' tests cover discovery from the jars.
  */
 @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 class RaceAndEndlessLoopTest {

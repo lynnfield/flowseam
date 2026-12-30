@@ -126,7 +126,7 @@ repositories {
 }
 
 dependencies {
-    val components = "0.2.0"
+    val components = "0.3.0"
     implementation("com.genovich.components:action:$components")      // Action
     implementation("com.genovich.components:uistate:$components")     // T-functions: Show, UiState
     implementation("com.genovich.components:combine:$components")     // used by the generated UI state

@@ -137,9 +137,6 @@ This is a Kotlin Multiplatform Gradle project; the modules with real work in the
   draws the engine's graph JSON; `embed.mjs` bakes a graph into it; `examples/` holds GuessGame's
   real graph (`flowseam-engine --graph`), which CI regenerates and diffs. Foundation of M4's
   `show_flow`. See `docs/viewer.md`.
-- **`annotations/`** — `@Node`/`@Diagram` (package `com.genovich.components`, source retention),
-  which generated classes carry but components 0.2.0 doesn't publish yet. The plugin tests attach
-  its jar; `demo/GuessGameDemo` compiles its source.
 - **`composeApp/`, `shared/`, `server/`** — leftover scaffolding from the KMP project template
   used to bootstrap the repo before the decision to pivot to an IntelliJ plugin (see docs/devlog.md).
   Not part of the active product; don't extend these unless specifically asked to.
@@ -410,10 +407,9 @@ resolve) **and the real published `com.genovich.components` jars** from the `com
 Gradle configuration (passed to the test JVM as `-Dvisualide.componentsLibrary`; never put them on
 the test classpath itself, they'd bring a second kotlinx-coroutines next to the IDE's).
 Library-derived nodes are tested against those real jars (`ScopeKindDiscoveryTest`, and
-`WHILE_ACTIVE` in every loop test). `@Node`/`@Diagram` (not published yet) come from the repo's
-`annotations/` module, whose jar is part of `componentsLibrary` too; everything else (`Action`, `Show`, `UiState`,
+`WHILE_ACTIVE` in every loop test). Everything generated code uses (`@Node`, `@Diagram`, `Action`, `Show`, `UiState`,
 `combine`, `emitSelfWhenHaveValue`, `updateLoopUntil`, `OneOf`, kotlinx `StateFlow`) is the real
-0.2.0 library. Note the real `Show` has two constructors, so a `Show(uiStateFlow.xFlow)` default
+0.3.0 library. Note the real `Show` has two constructors, so a `Show(uiStateFlow.xFlow)` default
 only resolves (and is recognized) when the `<Name>UiStateFlow` class exists. Follow this pattern
 for new node-type round-trip tests.
 

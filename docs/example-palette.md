@@ -114,8 +114,8 @@ legal Kotlin.)
 - Two shapes are inferred. Next: combinators (an `Action` subclass whose constructor takes
   `Action`s: `TryAgain`, `ShowProgress`) and T-function bindings (`Show`).
 - No unification: if two exit cases wrap different types, the first one found wins.
-- `@Node`/`@Diagram` aren't in the published library yet; they live in the repo's `annotations/`
-  module (same package), which the tests and `demo/GuessGameDemo` use.
+- `@Node`/`@Diagram` weren't in the published library then. Since components 0.3.0 they are its
+  `annotations` artifact (same package), which the tests and `demo/GuessGameDemo` use.
 - Discovery scans all top-level function keys in the index on each file switch. That is fine for
   the specimen; a large project may want it cached per module and invalidated on library changes.
 - The kind is matched by signature shape alone, so any library function of the same shape
